@@ -19,8 +19,9 @@
     "qa:sound": "node test/sound.mjs",
     "qa:foyer": "node test/foyer.mjs && node test/foyer.mjs --webkit",
     "qa:layout": "node test/viewports.mjs && node test/viewports.mjs --large",
+    "qa:access": "node test/access.mjs",
     "qa:film": "node test/film.mjs --full",
-    "qa:all": "npm test && npm run bench && npm run qa && npm run qa:controls && npm run qa:shop && npm run qa:saves && npm run qa:sound && npm run qa:assets && npm run qa:foyer && npm run qa:layout && npm run qa:film",
+    "qa:all": "npm test && npm run bench && npm run qa && npm run qa:controls && npm run qa:shop && npm run qa:saves && npm run qa:sound && npm run qa:assets && npm run qa:foyer && npm run qa:layout && npm run qa:access && npm run qa:film",
     "film": "node tools/capture.mjs && node tools/stills.mjs && node tools/title.mjs && node tools/mix.mjs && node tools/edit.mjs",
     "start": "node tools/serve.mjs"
   },
@@ -29,6 +30,7 @@
     "@fontsource-variable/cormorant-garamond": "6.0.1",
     "@fontsource-variable/dm-sans": "6.0.0",
     "@fontsource/cinzel-decorative": "6.0.0",
+    "axe-core": "4.14.1",
     "playwright": "1.66.1",
     "sharp": "0.35.6"
   }

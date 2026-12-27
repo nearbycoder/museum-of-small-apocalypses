@@ -52,7 +52,7 @@
   flex:auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ab8857 #102421;
   padding:var(--padding);padding-bottom:calc(var(--padding) + 3px);
 }
-#sheet .sheet-body:focus{outline:none!important}
+#sheet .sheet-body:focus-visible,#sheet .sheet-body.pad-focus{outline:2px solid var(--gold);outline-offset:-3px}
 .sheet-pad{display:none;color:var(--muted);font-size:.78em;text-align:center;letter-spacing:.02em;border-top:1px solid var(--line);background:#0002;padding:.55em}
 html[data-pad=true] .sheet-pad{display:block}
 #sheet .cost,.bank,.sigil,.check,.inline,.legend,.study-count{display:inline-flex;gap:.32em;align-items:center}

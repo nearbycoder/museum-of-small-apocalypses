@@ -37,7 +37,7 @@ export function room(d){
       (pick>=0?sigil(pick,worlds[pick].short):icon('plus')),j,0,'socket'+(ok?' aligned':''),pressed(d.socket===j))
   }).join('')
   const keys=worlds.map((w,k)=>apply(A.INLAY,d.socket,k+1,sigil(k,w.short),'law-key',pressed(s[S.NORTH+d.socket]===k+1)+' aria-label="Inlay '+w.law+' from '+w.name+'"')).join('')
-  const controls=wheel.map((name,j)=>apply(A.DIAL,j,0,'<span>'+name+'</span><strong>'+s[S.RING+j]+' <small>/ '+target[j]+'</small></strong>'+(q(Q.DIAL_OK,j)?icon('tick'):icon('turn')),'wind-dial'+(q(Q.DIAL_OK,j)?' aligned':''),' aria-label="Turn '+name+' ring, at '+s[S.RING+j]+', target '+target[j]+'"')).join('')
+  const controls=wheel.map((name,j)=>apply(A.DIAL,j,0,'<span>'+name+'</span><strong>'+s[S.RING+j]+' <small>/ '+target[j]+'</small></strong>'+(q(Q.DIAL_OK,j)?icon('tick'):icon('turn')),'wind-dial'+(q(Q.DIAL_OK,j)?' aligned':''),' aria-description="Turn '+name+' ring, at '+s[S.RING+j]+', target '+target[j]+'"')).join('')
   return paper('Room Zero','dial','<div class="puzzle"><div class="wheels">'+mirror+
     '<div class="dials">'+controls+'</div>'+
     note('Each turn moves this ring and the next. Inner leads to Outer. Match the second number on each dial, wrapping from 3 to 0.')+'</div>'+

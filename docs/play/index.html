@@ -20,7 +20,7 @@
 <body>
 <div id="museum">
   <header class="hud">
-    <button data-do="house" class="brand" aria-label="Museum of Small Apocalypses · Main menu"><span data-crest></span><span><small>Museum of</small>Small Apocalypses</span></button>
+    <button data-do="house" class="brand" aria-label="Museum of Small Apocalypses · Main menu"><span data-crest></span><span><small>Museum of</small> Small Apocalypses</span></button>
     <div class="counters" aria-label="Museum totals">
       <button class="counter" data-do="accounts"><span data-icon="curiosity"></span><span><small>Curiosity</small><strong id="balance">0</strong><span id="rate">+0/s</span></span></button>
       <button class="counter audience" data-do="guests"><span data-icon="people"></span><span><small>Visitors</small><strong id="visitors">0</strong></span></button>
@@ -33,6 +33,7 @@
     </nav>
   </header>
   <main id="room" aria-label="Illuminated cabinet">
+    <h1 class="sr">Night shift at the Museum of Small Apocalypses</h1>
     <canvas id="scene" aria-hidden="true"></canvas>
     <button id="goal" data-do="goal"><span id="chapter" class="eyebrow filigree"></span><span id="task"></span></button>
     <div id="cases" role="group" aria-label="Exhibits"></div>

@@ -203,9 +203,10 @@ export class Desk {
     const counters='<div class="sheet-counters">'+(this.canTick?money(g.s[S.MONEY])+
       B('hold',icon(held?'play':'pause')+'<span>'+(held?'Resume':'Pause')+'</span>',0,0,'freeze'+(held?' stopped':''),' aria-label="'+(held?'Resume':'Pause')+' cabinet"'):'')+
       (this.key==='other'?'':B('close',icon('close'),0,0,'round',' aria-label="Close"'))+'</div>'
+    const scrollable=this.key==='help'?'tabindex="0" role="region" aria-labelledby="sheet-title"':'tabindex="-1"'
     const html='<header class="sheet-header">'+title+counters+'</header>'+
       (page.tabs?'<div class="sheet-tabs">'+page.tabs+'</div>':'')+
-      '<div class="sheet-body" tabindex="-1">'+page.body+'</div>'
+      '<div class="sheet-body" '+scrollable+'>'+page.body+'</div>'
     this.el.className=page.width||'standard'
     this.el.dataset.page=this.key
     if(fresh||!this.el.firstChild){

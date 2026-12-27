@@ -430,7 +430,9 @@ class Museum {
       el.classList.toggle('complete',done)
       let status=done?'Ready to file':s[S.HOLD+i]?'On hold':(s[S.TICKET]||!i)?fmt(s[S.STOCK+i])+' '+worlds[i].material: 'Frozen'
       button(material,icon(done?'tick':worlds[i].icon)+' '+status)
-      el.setAttribute('aria-label',this.name(i)+', '+status+', '+Math.floor(100*fraction)+'%')
+      // Use the actual plaque (including any shelf numeral) as the name.
+      // Short labels on small screens still have the complete description.
+      let details=this.name(i)+', '+Math.floor(100*fraction)+'% complete.'
       const symbol=done?'archive':s[S.LENS]===i+1?'star':s[S.LAW+i]||s[S.FUSED+i]?'law':s[S.SEAL+i]?'tick':''
       ribbon.hidden=!symbol
       if(symbol)button(ribbon,icon(symbol))
@@ -439,7 +441,9 @@ class Museum {
       if(to>=0){
         const on=this.q(Q.NEAR,i,to)&&s[S.COURIER]
         button(route,icon(on?'arrow':'pause')+' '+roman[s[S.SLOT+to]])
+        details+=' Route to '+this.name(to)+(on?' active.':' paused.')
       }
+      el.setAttribute('aria-description',details)
     }
   }
   update(){

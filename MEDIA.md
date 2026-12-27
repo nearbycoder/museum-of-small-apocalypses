@@ -31,4 +31,4 @@ The following unmodified Latin WOFF2 files are distributed with their SIL Open F
 
 ## Tools
 
-[Blood](https://blood-lang.org/), LLVM, Node.js, Playwright with its test browsers, Sharp and FFmpeg are used during development. Refer to their respective distributions for licences. Tool binaries are not redistributed in this project. The OpenGame Game UI Database was used for reference during interface design. Links are recorded in the [art notes](source/art-direction.md).
+[Blood](https://blood-lang.org/), LLVM, Node.js, Playwright with its test browsers, axe-core, Sharp and FFmpeg are used during development. Refer to their respective distributions for licences. Tool binaries are not redistributed in this project. The OpenGame Game UI Database was used for reference during interface design. Links are recorded in the [art notes](source/art-direction.md).

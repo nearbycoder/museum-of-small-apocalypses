@@ -1,6 +1,6 @@
 import {Q,S} from './engine.js'
 import {studies, departments} from './studies.js'
-import {exhibits,fixed,duration} from './catalog.js'
+import {exhibits,fixed,fmt,duration} from './catalog.js'
 import {icon,pressed,disabled,B,go,paper,head,note,money,exact,choices,eyebrow,rule} from './print.js'
 
 function reason(g,id){
@@ -74,7 +74,9 @@ function tree(d){
     const can=reason===0
     const label=owned&&cap>1?'<small>'+owned+'/'+cap+'</small>':done?icon('tick'):money(cost)
     const status=owned?'inked':can?'lit':reason===7?'open':'locked'
-    return B('study','<i>'+(owned?icon('tick'):can?icon('plus'):reason===7?icon('curiosity'):icon('lock'))+'</i><span>'+studies[id][0]+'</span>'+label,id,0,'leaf '+status+(pos===0||pos===11?' terminal':''),pressed(id===d.node)+' aria-label="'+studies[id][0]+(owned?' · rank '+owned+' of '+cap:can?' · available':'')+'"')
+    const rank=owned?'Rank '+owned+' of '+cap+'. ':''
+    const offer=done?'Complete.':(can?'Available':reason===7?'Need more curiosity':'Locked')+'. Price '+fmt(cost)+' curiosity.'
+    return B('study','<i>'+(owned?icon('tick'):can?icon('plus'):reason===7?icon('curiosity'):icon('lock'))+'</i><span>'+studies[id][0]+'</span>'+label,id,0,'leaf '+status+(pos===0||pos===11?' terminal':''),pressed(id===d.node)+' aria-description="'+rank+offer+'"')
   }
   return '<div class="tree">'+leaf(0)+'<div class="branch-label"><span>'+dept[3]+'</span><span>'+dept[4]+'</span></div><div class="branches">'+
     Array.from({length:10},(_,i)=>leaf(i+1)).join('')+'</div><div class="stem"></div>'+leaf(11)+'</div>'

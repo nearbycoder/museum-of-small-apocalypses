@@ -87,6 +87,12 @@ export class Controls {
       return
     }
     if(isText(t))return
+    if(d.opened&&(k==='pageup'||k==='pagedown')){
+      e.preventDefault()
+      this.scroll((k==='pageup'?-1:1)*this.root.querySelector('.sheet-body').clientHeight*.85)
+      return
+    }
+    if(t.matches('.sheet-body[tabindex="0"]')&&(k==='arrowup'||k==='arrowdown'))return
     if(e.key in arrows&&!t.matches('input[type=range]')){
       e.preventDefault();this.move(arrows[e.key]);return
     }

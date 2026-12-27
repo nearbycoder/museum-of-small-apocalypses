@@ -68,6 +68,10 @@ async function playback(engine){
     await p.waitForFunction(()=>document.querySelector('video').currentTime>.2)
     await p.waitForFunction(()=>document.querySelector('video').textTracks[0]?.cues?.length>10)
     const data=await movie.evaluate(v=>[v.videoWidth,v.videoHeight,v.duration,v.textTracks[0].language,v.textTracks[0].cues.length,v.controls,v.playsInline])
+    // Keep the visible words first so voice control can use the printed label.
+    const cc=p.getByRole('button',{name:'CC · English captions',exact:true})
+    assert.equal(await cc.innerText(),'CC')
+    assert.equal(await cc.getAttribute('aria-pressed'),'true')
     assert.equal(data[0],touch?1280:1920)
     assert.ok(Math.abs(data[2]-seconds)<.1&&data[5]&&data[6])
     assert.equal(data[3],'en')
@@ -77,6 +81,7 @@ async function playback(engine){
     }
     await hit('#captions')
     await p.waitForFunction(()=>document.querySelector('video').textTracks[0].mode==='disabled')
+    assert.equal(await cc.getAttribute('aria-pressed'),'false')
     await hit('#captions')
     await movie.evaluate(v=>{v.pause();v.currentTime=22.17})
     await p.waitForFunction(()=>document.querySelector('video').textTracks[0].activeCues[0]?.text.includes('glass singing'))

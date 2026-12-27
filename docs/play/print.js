@@ -35,7 +35,7 @@ export const row=(sign,txt,desc='',end=icon('next'))=>sign+'<span class="expand"
 export const check=(test,txt)=>'<span class="check '+(test?'yes':'')+'">'+icon(test?'tick':'lock')+txt+'</span>'
 export const list=(g,selected,kind='select')=>'<div class="exhibit-list" role="group" aria-label="Choose an exhibit">'+
   g.stage.order().map(i=>B(kind,'<span class="slot-no">'+roman[g.s[S.SLOT+i]]+'</span>'+sigil(i,worlds[i].short)+
-    (g.full(i)?icon('tick'):''),i,0,'pick',pressed(i===selected)+' aria-label="'+worlds[i].name+'"')).join('')+'</div>'
+    (g.full(i)?icon('tick'):''),i,0,'pick',pressed(i===selected)+' aria-description="'+worlds[i].name+(g.full(i)?', ready to file':'')+'"')).join('')+'</div>'
 export const progress=(g,i)=>{
   const w=worlds[i],s=g.s,q=g.q
   return '<div class="scale"><span>'+g.ageName(i)+'</span><strong>'+Math.floor(100*g.fraction(i))+'%</strong></div>'+
