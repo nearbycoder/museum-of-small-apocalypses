@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {chromium,firefox,webkit} from 'playwright'
 import {PREFIX,encode} from '../docs/play/storage.js'
 import {newGame} from './util.mjs'
-export const launch=(name='chromium')=>({chromium,firefox,webkit})[name].launch()
+export const launch=(name='chromium')=>name==='chrome'?chromium.launch({channel:'chrome'}):({chromium,firefox,webkit})[name].launch()
 export function runClock({pad=false}={}){
   let time=1500,queue=[],seq=0
   const clockBase=Date.now()

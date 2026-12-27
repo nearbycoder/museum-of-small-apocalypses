@@ -11,9 +11,14 @@ const devices=[
   ['webkit','touch',820,1180],
   ['chromium','keys',1280,800],
   ['webkit','mouse',1280,720],
-  ['chromium','pad',1366,768]
+  ['chromium','pad',1366,768],
+  ['webkit','touch',320,568,true],
+  ['chromium','touch',568,320,true],
+  ['webkit','touch',844,390,true],
+  ['chromium','pad',768,1024,true]
 ]
 if(process.argv.includes('firefox'))devices.push(['firefox','keys',1280,800])
+if(process.argv.includes('chrome'))devices.push(['chrome','keys',1366,768,true])
 const title=cmd=>Object.keys(A).find(k=>A[k]===cmd)
 async function play(ui,event){
   const {p}=ui
@@ -43,6 +48,7 @@ async function play(ui,event){
     case A.SKETCH:case A.INSTALL:
       await ui.btn('network');await ui.go('plans')
       await ui.hit('[data-do="drawer"][data-a="'+a+'"]')
+      if(op===A.SKETCH)assert.match(await p.locator('#sheet').innerText(),/1 route · 0 altered clocks · 0 specialists · 1 loan\b/)
       if(op===A.INSTALL)assert.ok((await p.locator('#sheet .forecast').innerText()).includes('Pip’s deliveries'))
       await ui.act(op,a,b)
       break
@@ -92,8 +98,9 @@ async function play(ui,event){
   if(![A.UNPACK,A.INLAY,A.DIAL,A.STRIKE].includes(op))await ui.close()
 }
 const {log,marks}=publicPath()
-async function journey(browser,url,[engine,mode,width,height]){
-  const p=await gamePage(browser,url,{mode,width,height,options:{mute:true}})
+async function journey(browser,url,[engine,mode,width,height,assisted=false]){
+  const options=assisted?{mute:true,contrast:true,size:true,motion:'reduced'}:{mute:true}
+  const p=await gamePage(browser,url,{mode,width,height,options})
   const ui=new Pilot(p,mode)
   let index=0
   try{
@@ -111,7 +118,7 @@ async function journey(browser,url,[engine,mode,width,height]){
       await p.evaluate(()=>window.connectPad(false))
       assert.match(await p.locator('#notice').innerText(),/disconnected/)
     }
-    console.log('PASS',engine,mode,width+'×'+height,index,'state comparisons,',ui.events,'UI activations')
+    console.log('PASS',engine,mode,width+'×'+height,index,'state comparisons,',ui.events,'UI activations'+(assisted?', assist settings':''))
   }catch(e){
     console.error(engine,mode,'action',index+1,title(log[index]?.command),log[index]?.a,log[index]?.b,await ui.summary())
     await mkdir('.work/checks',{recursive:true})

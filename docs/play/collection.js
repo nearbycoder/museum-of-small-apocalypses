@@ -1,5 +1,5 @@
 import {Act as A,Q,S} from './engine.js'
-import {exhibits as worlds,fmt,duration,categories,roman,commissions} from './catalog.js'
+import {exhibits as worlds,fmt,duration,categories,roman,commissions,quantity} from './catalog.js'
 import {studies} from './studies.js'
 import {icon,pressed,disabled,B,go,apply,paper,choices,head,note,lead,eyebrow,money,meter,cameo,sigil,list,progress,required,row,check,relic,exact} from './print.js'
 import {tabs} from './cabinet.js'
@@ -108,8 +108,8 @@ export function histories(d){
 }
 export function requests(d){
   const {g}=d,{s,q}=g
-  const progress=[fmt(s[S.STOCK])+' ash · '+fmt(s[S.STOCK+1])+' frost',fmt(s[S.BEST])+' chained',fmt(s[S.SPILL])+' spilled',fmt(s[S.AUTO])+' delivered',q(Q.PAIRS)+' pairs',fmt(s[S.SECONDS_USED])+'s spent',
-    new Set(g.cases.map(i=>s[S.PATRON+i]).filter(Boolean)).size+' / 4 present',q(Q.DISCOVERIES)+' histories']
+  const progress=[fmt(s[S.STOCK])+' ash · '+fmt(s[S.STOCK+1])+' frost',fmt(s[S.BEST])+' chained',fmt(s[S.SPILL])+' spilled',fmt(s[S.AUTO])+' delivered',quantity(q(Q.PAIRS),'pair'),fmt(s[S.SECONDS_USED])+'s spent',
+    new Set(g.cases.map(i=>s[S.PATRON+i]).filter(Boolean)).size+' / 4 present',quantity(q(Q.DISCOVERIES),'history','histories')]
   const entries=commissions.map(([name,desc],id)=>({id,name,desc,status:q(Q.MATCH,id)})).sort((x,y)=>(x.status===2)-(y.status===2)).map(({id,name,desc,status})=>
     '<article class="commission '+(status===2?'filed':'')+'"><div class="expand"><h4>'+name+'</h4>'+note(desc)+
     '<small>'+(status===2?'Fulfilled':progress[id])+'</small></div>'+

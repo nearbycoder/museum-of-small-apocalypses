@@ -1,6 +1,6 @@
 import {crest} from '../icons.js'
 import {Act as A,Q,S} from './engine.js'
-import {exhibits as worlds,fmt,duration,roman,eras} from './catalog.js'
+import {exhibits as worlds,fmt,duration,roman,eras,quantity} from './catalog.js'
 import {studies,combinations} from './studies.js'
 import {script} from './audio.js'
 import {icon,pressed,disabled,B,go,tab,apply,paper,choices,head,note,lead,eyebrow,money,detail,rule,list,progress,required,bank,aside,row,exact} from './print.js'
@@ -94,7 +94,7 @@ function journal(d){
     '<h3 class="journal-goal">'+objective.text+'</h3>'+lead(hint)+
     choices(B('objective',icon('arrow')+' Follow goal',0,0,'cta')+
       (!s[S.REPLICA]?go('open',icon('crate')+' Next crate'):go(s[S.WON]?'tours':'room','Return')))+
-    (pending?go('commissions',icon('letter')+' '+pending+' commissions ready',0,'inline'):'')+
+    (pending?go('commissions',icon('letter')+' '+quantity(pending,'commission')+' ready',0,'inline'):'')+
     '</div><div class="expand">'+aside([
       '“One turn will do, Curator. The volcano can manage the rest.”',
       '“The exhibits never close. I find that a comfort. Usually.”',

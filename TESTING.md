@@ -33,7 +33,7 @@ The visitors strategy recruits specialists and invests in gala income. Couriers 
 
 | Command | Coverage |
 | --- | --- |
-| `npm run qa` | Six paths through the actual game interface, from a blank browser to the puzzle, credits and first morning tour. Every accepted action is checked against the full state from a second instance. |
+| `npm run qa` | Ten paths through the actual game interface, from a blank browser to the puzzle, credits and first morning tour. Every accepted action is checked against the full state from a second instance. |
 | `npm run qa:controls` | Keyboard shortcuts, help focus and scrolling, D-pad and analog directions, triggers, focus prompts, audio slider control, controller reconnect, small-screen plan previews and express dispatch. |
 | `npm run qa:shop` | Purchase all 180 ranks and return all eight departments in Chromium touch, WebKit mouse and Chromium controller runs. Starting funds are earned through the campaign and its clocks. |
 | `npm run qa:saves` | Download and import, paste, rejection, restart, undo, second-tab conflicts, corrupt or unavailable storage, pausing and a simulated 12-hour absence in Chromium and WebKit. |
@@ -45,6 +45,8 @@ The visitors strategy recruits specialists and invests in gala income. Couriers 
 | `npm run qa:film` | Decode both complete MP4s and the silent press shot. Verify fast start, frame count, sound, caption timing, text, seeking, switching resolutions, continuous playback and replay. |
 
 [The browser route](test/path.mjs) uses a deliberate hands-off strategy. It records 66 state comparisons per run. Chromium uses mouse at 1440 × 900, phone touch at 390 × 844, keyboard at 1280 × 800 and gamepad at 1366 × 768. WebKit uses mouse at 1280 × 720 and touch at 820 × 1180. The first study is at 17 seconds, the first route at 44 seconds and the ending at 44 minutes 31 seconds.
+
+Four more runs combine larger text, higher contrast and reduced motion. They use WebKit touch at 320 × 568 and 844 × 390, Chromium touch at 568 × 320 and a simulated Chromium gamepad at 768 × 1024. A separate `npm run qa -- chrome` runs a keyboard playthrough with the same settings at 1366 × 768 if Google Chrome is installed. All runs use temporary browser profiles.
 
 The gameplay tests control the animation clock, use real DOM focus and hit-tested pointer events, and compare saves after each action. The player and sound tests use wall-clock playback. The gamepad shim supplies a standard mapping through the browser interface. Phone and tablet viewports, touch and controllers are **emulated**. These results do not represent physical hardware testing, Safari on an iPhone or a Firefox certification. The local Firefox launcher failed before the game loaded, so Firefox is outside this matrix.
 

@@ -1,5 +1,5 @@
 import {Act as A,Q,S} from './engine.js'
-import {exhibits as worlds,fmt,fixed,roman,duration,categories,trades,tradesInfo,tempos,spillways,charters} from './catalog.js'
+import {exhibits as worlds,fmt,fixed,roman,duration,categories,trades,tradesInfo,tempos,spillways,charters,quantity} from './catalog.js'
 import {studies} from './studies.js'
 import {icon,pressed,disabled,B,go,tab,apply,paper,choices,head,note,lead,eyebrow,money,detail,meter,rule,cameo,sigil,list,progress,required,bank,aside,row,simDelta} from './print.js'
 
@@ -164,7 +164,7 @@ export function network(d) {
     head('Make a return loop')+note('Send a dose to a neighbour, then pour back before the chain fades. Pause the cabinet to take your time. Two opposing routes work too.')+
     choices(go('pour',icon('pour')+' Pour from '+worlds[i].short,i,'inline')):''
   return paper('Delivery network','route',loopTip+'<div class="columns route-book"><div class="expand">'+
-    head('Send from',courier?'<span class="bank">'+used+' / '+cap+' routes</span>':'')+
+    head('Send from',courier?'<span class="bank">'+used+' / '+quantity(cap,'route')+'</span>':'')+
     '<div class="route-list">'+routes+'</div>'+
     (courier?toggle(g,S.COURIER,'Pip’s deliveries',fmt(s[S.AUTO])+' completed'):'')+
     (courier&&cap<g.count?note('More routes · '+study(3)):'')+
@@ -256,10 +256,11 @@ const arrangement=(g,sim)=>{
 function settings(g,sim){
   const s=sim.state,q=sim.read.bind(sim)
   const waiting=g.cases.filter(i=>s[S.ROUTE+i]&&!q(Q.NEAR,i,s[S.ROUTE+i]-1)).length
-  const list=[q(Q.RUNS)+' routes',g.cases.filter(i=>s[S.TIME+i]).length+' altered clocks',g.cases.filter(i=>s[S.PATRON+i]).length+' specialists',g.cases.filter(i=>s[S.LAW+i]).length+' loans']
+  const count=field=>g.cases.filter(i=>s[field+i]).length
+  const list=[quantity(q(Q.RUNS),'route'),quantity(count(S.TIME),'altered clock'),quantity(count(S.PATRON),'specialist'),quantity(count(S.LAW),'loan')]
   if(s[S.WON])list.unshift(charters[s[S.EDICT]][0])
   if(q(Q.RUNS)&&!s[S.COURIER])list.push('Pip paused')
-  if(waiting)list.push(waiting+' routes out of reach')
+  if(waiting)list.push(quantity(waiting,'route')+' out of reach')
   if(s[S.AUTO_ARCHIVE])list.push('auto-filing')
   if(s[S.OVERFLOW])list.push('surplus → '+spillways[s[S.OVERFLOW]])
   return note(list.join(' · '))

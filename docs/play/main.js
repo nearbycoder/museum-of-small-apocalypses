@@ -5,7 +5,7 @@ import {Soundscape,script,poseOf,speakerOf} from './audio.js'
 import {Gallery} from './gallery.js'
 import {Desk} from './desk.js'
 import {Controls} from './input.js'
-import {exhibits as worlds,eras,fmt,fixed,roman,duration} from './catalog.js'
+import {exhibits as worlds,eras,fmt,fixed,roman,duration,quantity} from './catalog.js'
 import {relic} from './print.js'
 import {studies} from './studies.js'
 
@@ -396,7 +396,7 @@ class Museum {
       return goal(id?'Hire Pip the courier'+price(q(Q.COST,id)):'Unlock the courier workshop',desk('studies',0),s[S.MONEY]>=q(Q.COST,id))
     }
     if(this.has(1)&&!q(Q.RUNS)&&!s[S.AUTO])return goal('Give Pip a delivery route',desk('network'),true)
-    if(gate===4||gate===10)return goal('File '+q(Q.LAWS)+' / '+(gate===10?8:n-2)+' laws in the Archive',desk('archive'))
+    if(gate===4||gate===10)return goal('File '+q(Q.LAWS)+' / '+quantity(gate===10?8:n-2,'law')+' in the Archive',desk('archive'))
     if(gate===5)return goal('Lend a law to another world',desk('laws'),true)
     if(gate===6||gate===8||gate===11)return goal('Collect '+q(Q.DISCOVERIES)+' / '+(gate===6?4:gate===8?8:12)+' histories',desk('histories'))
     if(gate===7)return goal('Fuse a finished world into another',desk('archive'))

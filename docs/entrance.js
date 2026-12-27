@@ -120,7 +120,7 @@ function setFilm(time,rolling){
   const label=hd?'1080p':'720p'
   quality.textContent=label
   quality.title='Switch to '+(hd?'720p':'1080p')
-  quality.setAttribute('aria-label','Showing '+label+'. '+quality.title)
+  quality.setAttribute('aria-label',label+' · '+quality.title)
   $('#movie-file').href=url
   error.hidden=true
   film.addEventListener('loadedmetadata',()=>{

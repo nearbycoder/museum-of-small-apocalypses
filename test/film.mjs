@@ -72,6 +72,8 @@ async function playback(engine){
     const cc=p.getByRole('button',{name:'CC · English captions',exact:true})
     assert.equal(await cc.innerText(),'CC')
     assert.equal(await cc.getAttribute('aria-pressed'),'true')
+    const quality=p.locator('#quality')
+    assert.ok((await quality.getAttribute('aria-label')).startsWith(await quality.innerText()))
     assert.equal(data[0],touch?1280:1920)
     assert.ok(Math.abs(data[2]-seconds)<.1&&data[5]&&data[6])
     assert.equal(data[3],'en')
@@ -91,6 +93,7 @@ async function playback(engine){
       return !film.seeking&&film.readyState>=2&&film.videoWidth===x&&Math.abs(film.currentTime-22.17)<.2
     },touch?1920:1280)
     assert.equal(await movie.evaluate(v=>v.paused),true)
+    assert.ok((await quality.getAttribute('aria-label')).startsWith(await quality.innerText()))
     await movie.evaluate((v,time)=>{v.currentTime=time;return v.play()},full?0:51)
     if(full){
       await p.waitForFunction(()=>document.querySelector('video').currentTime>=1)

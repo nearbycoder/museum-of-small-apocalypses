@@ -135,6 +135,7 @@ export const fmt = value=> {
   return Math.floor(value).toLocaleString('en-US')
 }
 export const fixed = (v,p=1)=>Number(v.toFixed(p)).toLocaleString('en-US')
+export const quantity = (n,noun,plural=noun+'s')=>fmt(n)+' '+(n===1?noun:plural)
 export function duration(seconds){
   const n=Math.ceil(Math.max(0,seconds))
   if (n>=3600) return Math.floor(n/3600)+'h '+Math.floor((n%3600)/60)+'m'
