@@ -1,0 +1,120 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {newGame,S,A,Q} from './util.mjs'
+import {journey} from './campaign.mjs'
+import {encode,decode} from '../docs/play/storage.js'
+
+const snapshots=journey('courier',{exhaust:true}).frames
+const exhibit=key=>{
+  const g=newGame()
+  assert.ok(g.restore(snapshots[key]))
+  return g
+}
+test('a plan only exchanges settings, and the 30 second forecast matches play',()=>{
+  const sim=exhibit('all'),s=sim.state,act=(...args)=>assert.ok(sim.act(...args),String(args))
+  for(let i=0;i<8;i++){
+    sim.act(A.LIFT,i)
+    sim.act(A.LEND,i,0)
+    sim.act(A.LINK,i,0)
+    sim.act(A.SPEED,i,0)
+    sim.act(A.HIRE,i,0)
+  }
+  act(A.CHARTER,2)
+  act(A.SWAP,1,7)
+  act(A.LEND,2,4);act(A.LEND,1,4)
+  act(A.LINK,0,3);act(A.FORK,0,4);act(A.LINK,2,1)
+  act(A.HIRE,5,4);act(A.SPEED,3,3)
+  act(A.SET_RESERVE,0,7)
+  act(A.VALVE,2);act(A.TOGGLE,S.AUTO_TURN)
+  act(A.SKETCH,0)
+  const sketch=sim.snapshot()
+  act(A.CHARTER,3);act(A.VALVE,1);act(A.SWAP,0,7)
+  act(A.LINK,0,0);act(A.LEND,2,0);act(A.HIRE,5,1)
+  act(A.SPEED,3,1);act(A.TOGGLE,S.AUTO_TURN);act(A.SET_RESERVE,0,0)
+  act(A.SKETCH,1)
+  act(A.ACCEPT,2)
+  sim.step(290)
+  assert.equal(sim.read(Q.PLAN_ISSUE,0),0)
+  const before=sim.snapshot(), preview=sim.copy()
+  assert.ok(preview.act(A.INSTALL,0))
+  preview.step(60)
+  assert.deepEqual(sim.snapshot(),before)
+  act(A.INSTALL,0)
+  const settings=new Set([S.LENS,S.OVERFLOW,S.COURIER,S.AUTO_TURN,S.AUTO_ARCHIVE,S.BANK_AUTO,S.FORWARD,S.RELIEF,S.EDICT])
+  for(const key of [S.SLOT,S.ROUTE,S.SECOND,S.TIME,S.PATRON,S.RESERVE,S.LAW])for(let j=0;j<8;j++)settings.add(key+j)
+  for(let k=0;k<S.LENGTH;k++)assert.equal(s[k],(settings.has(k)?sketch:before)[k],'field '+k)
+  sim.step(60)
+  assert.deepEqual(sim.snapshot(),preview.snapshot())
+  act(A.INSTALL,1)
+  assert.equal(s[S.EDICT],3)
+  assert.equal(s[S.CHALLENGE],2)
+  assert.equal(s[S.ROUTE],0)
+  assert.ok(sim.valid())
+  act(A.SKETCH,2)
+  assert.deepEqual(decode(sim,encode(sim),Date.now(),false).data,sim.snapshot())
+})
+test('missing studies suspend plans without deleting them or applying half the rail',()=>{
+  const sim=exhibit('all'),s=sim.state
+  sim.act(A.LIFT,0);sim.act(A.LIFT,1)
+  sim.act(A.LEND,0,4);sim.act(A.LEND,1,4)
+  assert.ok(sim.act(A.SKETCH,1))
+  assert.ok(sim.act(A.DISMANTLE,4))
+  assert.equal(sim.read(Q.PLAN_ISSUE,1),150)
+  assert.ok(sim.valid())
+  const before=sim.snapshot()
+  assert.equal(sim.act(A.INSTALL,1),false)
+  assert.deepEqual(sim.snapshot(),before)
+  assert.ok(sim.act(A.BUY,48))
+  assert.ok(sim.act(A.BUY,50))
+  assert.equal(sim.read(Q.PLAN_ISSUE,1),153)
+  for(const id of [49,51,53])assert.ok(sim.act(A.BUY,id))
+  assert.ok(sim.act(A.INSTALL,1))
+  assert.equal(s[S.LAW],4);assert.equal(s[S.LAW+1],4)
+  assert.ok(sim.valid())
+  assert.ok(sim.act(A.DISMANTLE,0))
+  assert.ok(sim.read(Q.PLAN_ISSUE,1)>=100)
+  assert.equal(sim.act(A.INSTALL,1),false)
+  assert.ok(sim.valid())
+})
+test('plans made as the rail grows append new exhibits, preserving new fusions',()=>{
+  const sim=exhibit('globe3'),s=sim.state
+  assert.equal(exhibit('start').act(A.SKETCH,0),false)
+  assert.equal(sim.act(A.INSTALL,1),false)
+  assert.equal(sim.act(A.SKETCH,3),false)
+  assert.ok(sim.act(A.SWAP,0,2))
+  assert.ok(sim.act(A.SKETCH,2))
+  const order=Array.from(s.slice(S.SLOT,S.SLOT+8))
+  sim.step(550)
+  assert.ok(sim.act(A.OPEN))
+  assert.ok(sim.act(A.SWAP,1,3))
+  assert.ok(sim.act(A.MELD,1,3))
+  assert.ok(sim.act(A.INSTALL,2))
+  assert.equal(sim.read(Q.PLAN_SIZE,2),3)
+  assert.equal(s[S.FUSED+3],2)
+  assert.deepEqual(Array.from(s.slice(S.SLOT,S.SLOT+8)),order)
+  assert.ok(sim.valid())
+})
+test('an acquired fusion supersedes an identical saved loan, with no duplicate effects',()=>{
+  const sim=exhibit('all'),s=sim.state
+  if(s[S.AUTO_ARCHIVE])assert.ok(sim.act(A.TOGGLE,S.AUTO_ARCHIVE))
+  sim.act(A.LIFT,1);sim.act(A.LEND,1,0)
+  assert.ok(sim.act(A.LEND,1,1))
+  assert.ok(sim.act(A.SKETCH,0));assert.ok(sim.act(A.LEND,1,0))
+  sim.step(800)
+  assert.ok(sim.act(A.MELD,0,1))
+  assert.ok(sim.act(A.INSTALL,0))
+  assert.equal(s[S.FUSED+1],1)
+  assert.equal(s[S.LAW+1],0)
+  assert.ok(sim.valid())
+})
+test('checked plans reject invalid settings, future exhibits, bad references and duplicate positions',()=>{
+  const sim=exhibit('globe3')
+  assert.ok(sim.act(A.SKETCH,0))
+  const before=sim.snapshot()
+  for(const [n,v] of [[0,8],[1,2],[2,0],[10,2],[9,77],[17,1],[25,4],[33,5],[41,11],[49,1],[57,4],[58,3],[59,.5],[65,2],[67,1e12]]){
+    const bad=before.slice()
+    bad[S.PLANS+n]=v
+    assert.equal(sim.restore(bad),false,'position '+n)
+    assert.deepEqual(sim.snapshot(),before)
+  }
+})

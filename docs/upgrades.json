@@ -1,0 +1,581 @@
+{
+  "title": "Museum of Small Apocalypses",
+  "upgrades": [
+    {
+      "id": "0",
+      "branch": "Mechanisms",
+      "name": "Coiled spring",
+      "description": "Each rank adds 25% to production while wound. The first also attracts a regular visitor."
+    },
+    {
+      "id": "1",
+      "branch": "Mechanisms",
+      "name": "Pip the courier",
+      "description": "Set one automatic route. Pip carries a dose whenever the source is ready."
+    },
+    {
+      "id": "2",
+      "branch": "Mechanisms",
+      "name": "Key on a string",
+      "description": "Auto-wind the globe under the spotlight when its spring runs down."
+    },
+    {
+      "id": "3",
+      "branch": "Mechanisms",
+      "name": "Sorting office",
+      "description": "Run one more courier route per rank."
+    },
+    {
+      "id": "4",
+      "branch": "Mechanisms",
+      "name": "Twin handles",
+      "description": "Turning a globe gives its immediate neighbours 3 seconds of wind."
+    },
+    {
+      "id": "5",
+      "branch": "Mechanisms",
+      "name": "Forked tongue",
+      "description": "Add a second delivery to a route for half the usual progress, using no extra stock."
+    },
+    {
+      "id": "6",
+      "branch": "Mechanisms",
+      "name": "Night porter",
+      "description": "Auto-winding reaches every globe, even without a spotlight."
+    },
+    {
+      "id": "7",
+      "branch": "Mechanisms",
+      "name": "Ball bearings",
+      "description": "Each rank shortens the delivery interval by 0.6 seconds."
+    },
+    {
+      "id": "8",
+      "branch": "Mechanisms",
+      "name": "Ratchet wheel",
+      "description": "Manual turns add 5 seconds of history per rank as you wind the spring."
+    },
+    {
+      "id": "9",
+      "branch": "Mechanisms",
+      "name": "Express post",
+      "description": "Dispatch all ready couriers at once, ignoring their timers."
+    },
+    {
+      "id": "10",
+      "branch": "Mechanisms",
+      "name": "Grand key",
+      "description": "A manual turn winds the whole cabinet."
+    },
+    {
+      "id": "11",
+      "branch": "Mechanisms",
+      "name": "Municipal swarm",
+      "description": "Run all routes. Every fourth automatic delivery sends an extra full dose."
+    },
+    {
+      "id": "12",
+      "branch": "Glassworks",
+      "name": "Blown glass",
+      "description": "Each rank adds 20% to all material production."
+    },
+    {
+      "id": "13",
+      "branch": "Glassworks",
+      "name": "Ruby crucibles",
+      "description": "Cinder and Violet Hour produce twice as much. Their pours carry 30% more time."
+    },
+    {
+      "id": "14",
+      "branch": "Glassworks",
+      "name": "Blue temper",
+      "description": "Winter and High Tide produce twice as much. Their pours carry 30% more time."
+    },
+    {
+      "id": "15",
+      "branch": "Glassworks",
+      "name": "Cut crystal",
+      "description": "Each rank reduces the material in a dose by one, to a minimum of two."
+    },
+    {
+      "id": "16",
+      "branch": "Glassworks",
+      "name": "Temper chart",
+      "description": "Matching the glowing recipe adds 6 more seconds to a pour."
+    },
+    {
+      "id": "17",
+      "branch": "Glassworks",
+      "name": "Afterglow",
+      "description": "A full globe keeps its wind for twice as long."
+    },
+    {
+      "id": "18",
+      "branch": "Glassworks",
+      "name": "Cold fusion",
+      "description": "Pouring into a wound globe makes 3 units of its own material."
+    },
+    {
+      "id": "19",
+      "branch": "Glassworks",
+      "name": "Fireweed",
+      "description": "Ash or sparks sent to Wild Bloom or the Upfall add 40 seconds."
+    },
+    {
+      "id": "20",
+      "branch": "Glassworks",
+      "name": "Wet silver",
+      "description": "Frost or brine sent to Black Noon or the Sands add 50 seconds."
+    },
+    {
+      "id": "21",
+      "branch": "Glassworks",
+      "name": "Vermilion dust",
+      "description": "Manual pours from a full globe count twice for history."
+    },
+    {
+      "id": "22",
+      "branch": "Glassworks",
+      "name": "Iridescence",
+      "description": "An exhibit with a borrowed law produces its native material 60% faster."
+    },
+    {
+      "id": "23",
+      "branch": "Glassworks",
+      "name": "Singing glass",
+      "description": "Every matching recipe sends a 5-second pulse to all your globes."
+    },
+    {
+      "id": "24",
+      "branch": "Visitors",
+      "name": "Velvet rope",
+      "description": "Each rank invites 3 more visitors. Unlock the spotlight on any globe."
+    },
+    {
+      "id": "25",
+      "branch": "Visitors",
+      "name": "Field botanists",
+      "description": "Assign botanists to any exhibit. They double its material production."
+    },
+    {
+      "id": "26",
+      "branch": "Visitors",
+      "name": "Late opening",
+      "description": "Ring the gala bell to double admission income for 25 seconds."
+    },
+    {
+      "id": "27",
+      "branch": "Visitors",
+      "name": "Watchmakers",
+      "description": "Assign watchmakers to make a world age 75% faster."
+    },
+    {
+      "id": "28",
+      "branch": "Visitors",
+      "name": "Gilt tickets",
+      "description": "Each rank raises visitor income by 20%."
+    },
+    {
+      "id": "29",
+      "branch": "Visitors",
+      "name": "Correspondents",
+      "description": "Assign correspondents for 4 extra visitors per desk and twice the pour tips."
+    },
+    {
+      "id": "30",
+      "branch": "Visitors",
+      "name": "Tea service",
+      "description": "Each rank keeps a gala open 10 seconds longer."
+    },
+    {
+      "id": "31",
+      "branch": "Visitors",
+      "name": "Actuaries",
+      "description": "Assign actuaries to convert spill into five times the usual tips."
+    },
+    {
+      "id": "32",
+      "branch": "Visitors",
+      "name": "Twilight tours",
+      "description": "Automatically ring the gala bell as soon as it is ready."
+    },
+    {
+      "id": "33",
+      "branch": "Visitors",
+      "name": "Faculty dinner",
+      "description": "With all four professions present, age every active world 40% faster."
+    },
+    {
+      "id": "34",
+      "branch": "Visitors",
+      "name": "Ballroom",
+      "description": "A gala winds every globe and draws 12 extra visitors."
+    },
+    {
+      "id": "35",
+      "branch": "Visitors",
+      "name": "Society of friends",
+      "description": "All specialist bonuses apply to the spotlight, regardless of its assignment."
+    },
+    {
+      "id": "36",
+      "branch": "Horology",
+      "name": "Clock within a clock",
+      "description": "Set a globe to half time and store the other half as spare seconds."
+    },
+    {
+      "id": "37",
+      "branch": "Horology",
+      "name": "Double escapement",
+      "description": "Spend one stored second per second to run any clock at double speed."
+    },
+    {
+      "id": "38",
+      "branch": "Horology",
+      "name": "Minute hand",
+      "description": "Each rank puts 20 spare seconds in the bank on every filing."
+    },
+    {
+      "id": "39",
+      "branch": "Horology",
+      "name": "Fast train",
+      "description": "Set a clock to triple speed for 2 banked seconds per second."
+    },
+    {
+      "id": "40",
+      "branch": "Horology",
+      "name": "Big Ben",
+      "description": "Each rank increases the spare time limit by 120 seconds."
+    },
+    {
+      "id": "41",
+      "branch": "Horology",
+      "name": "Time zones",
+      "description": "A slow globe next to a fast one gives its neighbour another 50% speed."
+    },
+    {
+      "id": "42",
+      "branch": "Horology",
+      "name": "Alarm clock",
+      "description": "Release up to 30 stored seconds into a single exhibit immediately."
+    },
+    {
+      "id": "43",
+      "branch": "Horology",
+      "name": "Lost weekends",
+      "description": "Stock grows at full speed even while its clock is slow."
+    },
+    {
+      "id": "44",
+      "branch": "Horology",
+      "name": "Tick dividend",
+      "description": "Every 8 seconds, store one spare second per active globe."
+    },
+    {
+      "id": "45",
+      "branch": "Horology",
+      "name": "Leap year",
+      "description": "Fast clocks consume half as much banked time."
+    },
+    {
+      "id": "46",
+      "branch": "Horology",
+      "name": "Noon train",
+      "description": "Send 15 stored seconds to every active exhibit for the price of one."
+    },
+    {
+      "id": "47",
+      "branch": "Horology",
+      "name": "Eternal minute",
+      "description": "All fast clocks borrow from tomorrow for free."
+    },
+    {
+      "id": "48",
+      "branch": "Archives",
+      "name": "Acid-free paper",
+      "description": "Each rank raises filing rewards by 30%."
+    },
+    {
+      "id": "49",
+      "branch": "Archives",
+      "name": "Carbon copy",
+      "description": "An alternate history begins 30% complete instead of 15%."
+    },
+    {
+      "id": "50",
+      "branch": "Archives",
+      "name": "Travelling cases",
+      "description": "Loan a law to multiple globes at once."
+    },
+    {
+      "id": "51",
+      "branch": "Archives",
+      "name": "Blank labels",
+      "description": "Choose the history of a rerun and keep it safe from later pours."
+    },
+    {
+      "id": "52",
+      "branch": "Archives",
+      "name": "Specimen drawer",
+      "description": "Every borrowed law attracts 2 more visitors."
+    },
+    {
+      "id": "53",
+      "branch": "Archives",
+      "name": "Index cards",
+      "description": "Auto-file completed reruns whose law you already own."
+    },
+    {
+      "id": "54",
+      "branch": "Archives",
+      "name": "Shared ink",
+      "description": "Fusing a law winds the receiving world and advances it by half a cycle."
+    },
+    {
+      "id": "55",
+      "branch": "Archives",
+      "name": "Restoration",
+      "description": "Each rank starts filed worlds 5% further through their next cycle."
+    },
+    {
+      "id": "56",
+      "branch": "Archives",
+      "name": "Cross references",
+      "description": "Adjacent globes with different borrowed laws age 45% faster."
+    },
+    {
+      "id": "57",
+      "branch": "Archives",
+      "name": "Master catalogue",
+      "description": "Auto-filing can extract new laws as well."
+    },
+    {
+      "id": "58",
+      "branch": "Archives",
+      "name": "Provenance",
+      "description": "A world with two different foreign laws triples its filing reward."
+    },
+    {
+      "id": "59",
+      "branch": "Archives",
+      "name": "Living library",
+      "description": "All completed exhibits keep adding a full filing reward every 90 seconds."
+    },
+    {
+      "id": "60",
+      "branch": "Waterworks",
+      "name": "Expansion tanks",
+      "description": "Each rank adds 8 units of capacity to every globe."
+    },
+    {
+      "id": "61",
+      "branch": "Waterworks",
+      "name": "Drain grates",
+      "description": "Switch surplus into spare seconds instead of tips."
+    },
+    {
+      "id": "62",
+      "branch": "Waterworks",
+      "name": "Return pipe",
+      "description": "Connect opposite ends of the cabinet as neighbours."
+    },
+    {
+      "id": "63",
+      "branch": "Waterworks",
+      "name": "Gift counter",
+      "description": "Each rank doubles the base value of spilled material."
+    },
+    {
+      "id": "64",
+      "branch": "Waterworks",
+      "name": "High bridge",
+      "description": "Route over one intervening globe."
+    },
+    {
+      "id": "65",
+      "branch": "Waterworks",
+      "name": "Sluice gate",
+      "description": "Sweep the stock of a full globe into tips immediately."
+    },
+    {
+      "id": "66",
+      "branch": "Waterworks",
+      "name": "Stopcocks",
+      "description": "Reserve up to 10 units of stock per globe before its courier departs."
+    },
+    {
+      "id": "67",
+      "branch": "Waterworks",
+      "name": "Spillway",
+      "description": "Send surplus down the route as pure progress with no dose or fee."
+    },
+    {
+      "id": "68",
+      "branch": "Waterworks",
+      "name": "Pneumatic tubes",
+      "description": "Pour or route directly between any two globes."
+    },
+    {
+      "id": "69",
+      "branch": "Waterworks",
+      "name": "Rain barrel",
+      "description": "Spare seconds above the capacity of the bank turn into tips."
+    },
+    {
+      "id": "70",
+      "branch": "Waterworks",
+      "name": "Fountain",
+      "description": "Automatically share material from a half-full globe with its empty neighbours."
+    },
+    {
+      "id": "71",
+      "branch": "Waterworks",
+      "name": "Closed system",
+      "description": "Every overflow mode also pays full tips."
+    },
+    {
+      "id": "72",
+      "branch": "Paradox",
+      "name": "Broken mirror",
+      "description": "Reciprocal routes turn pressure into a dividend on every transfer."
+    },
+    {
+      "id": "73",
+      "branch": "Paradox",
+      "name": "Safety glass",
+      "description": "Each rank reduces the pressure from loops by 15%."
+    },
+    {
+      "id": "74",
+      "branch": "Paradox",
+      "name": "Palindromes",
+      "description": "A two-way route counts as a matching recipe in both directions."
+    },
+    {
+      "id": "75",
+      "branch": "Paradox",
+      "name": "Relief lever",
+      "description": "Vent pressure intentionally for a focused burst of progress."
+    },
+    {
+      "id": "76",
+      "branch": "Paradox",
+      "name": "Echo chamber",
+      "description": "Each rank adds 12% progress per link in a chain of pours."
+    },
+    {
+      "id": "77",
+      "branch": "Paradox",
+      "name": "Coolant coils",
+      "description": "Slow clocks bleed off 1 pressure per second each."
+    },
+    {
+      "id": "78",
+      "branch": "Paradox",
+      "name": "Echo post",
+      "description": "Carry a weaker delivery one more hop along a route without using stock."
+    },
+    {
+      "id": "79",
+      "branch": "Paradox",
+      "name": "Accumulator",
+      "description": "Store 45 seconds whenever pressure reaches its limit."
+    },
+    {
+      "id": "80",
+      "branch": "Paradox",
+      "name": "Long memory",
+      "description": "Each rank allows 2 extra seconds between pours in a chain."
+    },
+    {
+      "id": "81",
+      "branch": "Paradox",
+      "name": "Governor",
+      "description": "Auto-vent at 80 pressure and boost every exhibit by 8 seconds."
+    },
+    {
+      "id": "82",
+      "branch": "Paradox",
+      "name": "Perpetual motion",
+      "description": "Chains of at least 5 keep their own links wound."
+    },
+    {
+      "id": "83",
+      "branch": "Paradox",
+      "name": "Looking glass",
+      "description": "At 40 or more pressure, time flows twice as fast without draining the bank."
+    },
+    {
+      "id": "84",
+      "branch": "Night school",
+      "name": "After midnight",
+      "description": "Each rank gives every globe 15% more speed."
+    },
+    {
+      "id": "85",
+      "branch": "Night school",
+      "name": "Open stacks",
+      "description": "Collect a bounty worth 60 seconds of admission for each new history."
+    },
+    {
+      "id": "86",
+      "branch": "Night school",
+      "name": "Friends abroad",
+      "description": "Earn 8 more visitors for every completed commission."
+    },
+    {
+      "id": "87",
+      "branch": "Night school",
+      "name": "Moon dial",
+      "description": "Every manual turn adds 8 seconds to the bank."
+    },
+    {
+      "id": "88",
+      "branch": "Night school",
+      "name": "Tickets in advance",
+      "description": "Each rank increases offline time credit by 10 percentage points."
+    },
+    {
+      "id": "89",
+      "branch": "Night school",
+      "name": "Fireworks permit",
+      "description": "Finishing a new history triggers a free 20-second gala."
+    },
+    {
+      "id": "90",
+      "branch": "Night school",
+      "name": "Midnight edition",
+      "description": "Every completed commission doubles your next manual filing reward."
+    },
+    {
+      "id": "91",
+      "branch": "Night school",
+      "name": "Orrery",
+      "description": "The oldest active globe receives 30 extra seconds every minute."
+    },
+    {
+      "id": "92",
+      "branch": "Night school",
+      "name": "Museum trust",
+      "description": "Each rank adds 15% to all earnings from admission, transfers and filings."
+    },
+    {
+      "id": "93",
+      "branch": "Night school",
+      "name": "Last call",
+      "description": "Triple progress from pours into a world in its final quarter."
+    },
+    {
+      "id": "94",
+      "branch": "Night school",
+      "name": "Private view",
+      "description": "Every specialist attracts 6 more visitors after the museum is freed."
+    },
+    {
+      "id": "95",
+      "branch": "Night school",
+      "name": "Always open",
+      "description": "During an endless challenge, double production, income and aging."
+    }
+  ]
+}

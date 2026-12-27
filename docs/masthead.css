@@ -1,0 +1,22 @@
+@font-face{font-family:MuseumDisplay;src:url(fonts/cinzel-decorative.woff2) format('woff2');font-style:normal;font-weight:700;font-display:swap}
+.wordmark{font-size:1em;font-family:var(--caps);line-height:1;text-align:center;text-transform:uppercase;font-weight:600;filter:drop-shadow(0 .06em .02em #311a09) drop-shadow(0 .15em .3em #040d0d)}
+.wordmark .museum,.wordmark .small,.wordmark .ends{display:block;margin:0 auto;font-weight:inherit}
+.wordmark .museum{font-size:.45em;line-height:1.18;color:var(--gold);display:flex;align-items:center;justify-content:center;gap:.8em;font-weight:600;letter-spacing:.27em;padding-left:.17em}
+.wordmark .museum:before,.wordmark .museum:after{content:'';width:2.75em;height:.5em;
+ background:linear-gradient(90deg,transparent,#f1bb76 88%,transparent 88%) left 50% / 100% 1px no-repeat,linear-gradient(45deg,#f1c98a,#cfa255);
+ clip-path:polygon(0 47%,79% 47%,88% 0%,98% 50%,88% 100%,79% 54%,0 54%)}
+.wordmark .museum:after{transform:rotate(180deg)}
+.wordmark .small,.wordmark .ends{
+  color:#f6dc9d;background:linear-gradient(#fff0bb 3%,#f6d490 48%,#eabe73 52%,#f8dd9d 90%);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent
+}
+.wordmark .small{font:700 1.95em/1.06 MuseumDisplay,var(--caps);letter-spacing:.015em;padding-right:.15em;margin:.057em auto -.015em}
+.wordmark .ends{font:640 1em/1.17 var(--caps);letter-spacing:.007em}
+.deco-wing{display:flex;align-items:center;justify-content:center;color:var(--honey);gap:.37em;font-size:1rem;margin:.9rem auto}
+.deco-wing:before,.deco-wing:after{content:'';width:7.5em;height:5px;background:linear-gradient(to right,transparent,#d9974e) 0 0/100% 1px no-repeat,linear-gradient(to right,transparent,#eab16a) right bottom/74% 1px no-repeat}
+.deco-wing:after{transform:rotate(180deg)}
+.deco-wing i{width:.45em;height:.45em;transform:rotate(45deg);border:1px solid currentColor}
+.deco-wing i:nth-of-type(2){width:.7em;height:.7em;background:var(--honey)}
+.plate-art>img,.plate-art>canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.plate-art>img{object-fit:cover}
+@media(forced-colors:active){.wordmark .small,.wordmark .ends{-webkit-text-fill-color:currentColor}}

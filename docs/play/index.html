@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061b1a">
+<title>Night shift · Museum of Small Apocalypses</title>
+<meta name="description" content="Turn a volcano, thaw a railway and catalogue the impossible. A single-player incremental game about keeping time under glass.">
+<link rel="icon" href="../art/emblem.svg">
+<link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../art/gallery.webp" as="image">
+<link rel="preload" href="../art/quiet.webp" as="image">
+<link rel="preload" href="../art/relics.webp" as="image">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="museum.css">
+<link rel="stylesheet" href="book.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<div id="museum">
+  <header class="hud">
+    <button data-do="house" class="brand" aria-label="Museum of Small Apocalypses · Main menu"><span data-crest></span><span><small>Museum of</small>Small Apocalypses</span></button>
+    <div class="counters" aria-label="Museum totals">
+      <button class="counter" data-do="accounts"><span data-icon="curiosity"></span><span><small>Curiosity</small><strong id="balance">0</strong><span id="rate">+0/s</span></span></button>
+      <button class="counter audience" data-do="guests"><span data-icon="people"></span><span><small>Visitors</small><strong id="visitors">0</strong></span></button>
+      <button class="counter" data-do="laws"><span data-icon="law"></span><span><small>Laws</small><strong id="laws">0</strong><span class="of">/8</span></span></button>
+    </div>
+    <nav class="utilities" aria-label="Session">
+      <button data-do="pause" class="round" aria-label="Pause" title="Pause · P" id="pause"></button>
+      <button data-do="sound" class="round" aria-label="Mute" title="Toggle sound · M" id="mute"></button>
+      <button data-do="options" class="round" aria-label="Settings and saves" title="Settings and saves" data-icon="gear"></button>
+    </nav>
+  </header>
+  <main id="room" aria-label="Illuminated cabinet">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <button id="goal" data-do="goal"><span id="chapter" class="eyebrow filigree"></span><span id="task"></span></button>
+    <div id="cases" role="group" aria-label="Exhibits"></div>
+    <div class="pager" id="pager" hidden>
+      <button data-do="prev-page" aria-label="Previous shelf" data-icon="prev"></button>
+      <span id="page-no"></span>
+      <button data-do="next-page" aria-label="Next shelf" data-icon="next"></button>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <div id="padtip" hidden></div>
+    <div id="curtain" hidden><span class="eyebrow">Cabinet paused</span><button class="cta" data-do="pause"><span data-icon="play"></span>Resume</button></div>
+  </main>
+  <div id="console">
+    <button id="speaker" data-do="replay" aria-label="Hear the attendant">
+      <span id="portrait" class="face"></span>
+      <span class="linecopy"><span id="person" class="eyebrow"></span><span id="subtitle" aria-live="polite"></span></span>
+    </button>
+    <section id="controls" aria-label="Selected exhibit">
+      <div class="selected-title"><span id="selected"></span><span id="progress"></span></div>
+      <div class="primary-buttons">
+        <button id="turn" data-do="turn" class="cta"></button>
+        <button id="pour" data-do="pour" class="outline"></button>
+        <button id="inspect" data-do="inspect" class="outline" aria-label="Inspect selected exhibit" title="Inspect · I"><span data-icon="lens"></span><span>Inspect</span></button>
+      </div>
+    </section>
+    <nav class="dock" aria-label="Museum departments">
+      <button data-do="studies" title="Studies · R"><span data-icon="studies"></span>Studies<i id="research-dot" hidden></i></button>
+      <button data-do="network" title="Routing and automation · C"><span data-icon="route"></span>Routes<i id="route-dot" hidden></i></button>
+      <button data-do="archive" title="Collection · L"><span data-icon="archive"></span>Archive<i id="archive-dot" hidden></i></button>
+      <button data-do="journal" title="Goals, story and help · J"><span data-icon="book"></span>Journal<i id="journal-dot" hidden></i></button>
+    </nav>
+  </div>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<div id="announcer" role="status" aria-live="polite" class="sr"></div>
+<div id="boot"><div data-crest></div><h1>Opening the museum</h1><p id="loading">Setting the clocks…</p><noscript>This game needs JavaScript and WebAssembly. Please enable JavaScript to play.</noscript></div>
+</body></html>

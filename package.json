@@ -1,0 +1,35 @@
+{
+  "name": "museum-of-small-apocalypses",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A clockwork incremental game for a single night curator",
+  "license": "MIT",
+  "repository": "github:nearbycoder/museum-of-small-apocalypses",
+  "homepage": "https://nearbycoder.github.io/museum-of-small-apocalypses/",
+  "scripts": {
+    "build": "sh tools/build.sh",
+    "test": "node --test test/*.test.mjs",
+    "bench": "node test/campaign.mjs",
+    "qa": "node test/browser.mjs",
+    "qa:controls": "node test/controls.mjs",
+    "qa:assets": "node test/assets.mjs",
+    "qa:shop": "node test/workshop.mjs",
+    "qa:saves": "node test/continuity.mjs",
+    "qa:sound": "node test/sound.mjs",
+    "qa:foyer": "node test/foyer.mjs && node test/foyer.mjs --webkit",
+    "qa:layout": "node test/viewports.mjs && node test/viewports.mjs --large",
+    "qa:film": "node test/film.mjs --full",
+    "qa:all": "npm test && npm run bench && npm run qa && npm run qa:controls && npm run qa:shop && npm run qa:saves && npm run qa:sound && npm run qa:assets && npm run qa:foyer && npm run qa:layout && npm run qa:film",
+    "film": "node tools/capture.mjs && node tools/stills.mjs && node tools/title.mjs && node tools/mix.mjs && node tools/edit.mjs",
+    "start": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/cinzel": "6.0.0",
+    "@fontsource-variable/cormorant-garamond": "6.0.1",
+    "@fontsource-variable/dm-sans": "6.0.0",
+    "@fontsource/cinzel-decorative": "6.0.0",
+    "playwright": "1.66.1",
+    "sharp": "0.35.6"
+  }
+}

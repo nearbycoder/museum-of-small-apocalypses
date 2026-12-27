@@ -1,0 +1,26 @@
+[
+  {
+    "name": "The self-winding post",
+    "ids": [
+      "1",
+      "2"
+    ],
+    "tip": "Put the spotlight on Mount Cinder and give Pip a route to Last Winter. The key rewinds the source so Pip can keep carrying ash while you work elsewhere."
+  },
+  {
+    "name": "Borrowed afternoon",
+    "ids": [
+      "36",
+      "41"
+    ],
+    "tip": "Put a half-time globe beside a fast one. The slow clock saves half a second per second, and Time zones adds 0.5 to its neighbour’s pace before the fast clock multiplies it."
+  },
+  {
+    "name": "The singing loop",
+    "ids": [
+      "74",
+      "23"
+    ],
+    "tip": "Give High Tide and Violet Hour routes to each other. Both directions now match a recipe, so even the return trip sends five seconds to every active globe. Watch the pressure."
+  }
+]

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Museum of Small Apocalypses · end title</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="masthead.css">
+<style>
+  body{width:1920px;height:1080px;position:relative;overflow:hidden}
+  .plate-art{position:absolute;inset:0;transform-origin:69% 43%}
+  .plate-art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#04131552 5%,#041315af 32%,transparent 49%),linear-gradient(0deg,#02111066 0%,transparent 26%)}
+  main{position:absolute;left:58px;top:276px;width:800px;font-size:98px;text-align:center}
+  .deco-wing{font-size:24px;margin:42px auto 52px}
+  p{font:600 36px/1.35 var(--serif);letter-spacing:.03em;text-shadow:0 2px 7px #000,0 0 30px #051515}
+  .signature{font:600 20px var(--caps);letter-spacing:.25em;text-transform:uppercase;color:var(--honey);margin-top:22px;text-shadow:0 2px 6px #001417}
+</style>
+<div class="plate-art">
+  <img src="art/concept.webp" alt="">
+  <canvas width="1920" height="1080"></canvas>
+</div>
+<main>
+<h1 class="wordmark"><span class="museum">Museum of</span> <span class="small">Small</span> <span class="ends">Apocalypses</span></h1>
+<div class="deco-wing"><i></i><i></i><i></i></div>
+<div id="invitation"><p>Play free in your browser</p>
+<div class="signature">a game by nearbycoder</div></div>
+</main>
+<script type="module">
+import {illuminate} from './foyer.js'
+import {ease} from './play/worlds.js'
+const $=s=>document.querySelector(s)
+window.frame=(t,poster=false)=>{
+  const u=poster?1:ease(t/1.32),w=poster?1:ease((t-2.2)/1.05)
+  illuminate($('canvas'),t+2)
+  $('.plate-art').style.transform='scale('+(poster?1:1.05-.05*ease(t/7))+')'
+  $('main').style.opacity=u
+  $('main').style.transform='translateY('+((1-u)*25)+'px)'
+  $('#invitation').style.opacity=w
+  if(poster){
+    $('main').style.top='308px'
+    $('#invitation').style.visibility='hidden'
+  }
+}
+</script>
+</html>

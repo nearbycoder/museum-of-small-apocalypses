@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061b1a">
+<meta name="description" content="Play a free, single-player incremental game about a museum of working snow globes. Turn a volcano, thaw a railway and collect the laws of worlds that end.">
+<meta property="og:title" content="Museum of Small Apocalypses">
+<meta property="og:description" content="The night shift is yours. Run a museum where every disaster fits under glass.">
+<meta property="og:image" content="https://nearbycoder.github.io/museum-of-small-apocalypses/media/poster.webp">
+<meta property="og:url" content="https://nearbycoder.github.io/museum-of-small-apocalypses/">
+<meta name="twitter:card" content="summary_large_image">
+<title>Museum of Small Apocalypses · A game by nearbycoder</title>
+<link rel="icon" href="art/emblem.svg">
+<link rel="preload" href="art/concept.webp" as="image">
+<link rel="preload" href="fonts/cinzel-decorative.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="masthead.css">
+<link rel="stylesheet" href="landing.css">
+<script type="module" src="entrance.js"></script>
+</head>
+<body id="entrance">
+<a class="skip" href="#play">Skip to play</a>
+<header class="lintel">
+  <div class="wrapper">
+    <a href="#entrance" class="brand" aria-label="nearbycoder · Museum entrance"><span data-crest></span>nearbycoder</a>
+    <nav aria-label="Museum guide">
+      <a href="#cabinet">The cabinet</a>
+      <a href="#guide">Visitor guide</a>
+      <a href="#credits">Credits</a>
+    </nav>
+    <a class="source" aria-label="Source code on GitHub" href="https://github.com/nearbycoder/museum-of-small-apocalypses"><span data-icon="code"></span>Source</a>
+    <button class="round" id="menu" data-icon="menu" aria-expanded="false" aria-label="Open navigation" aria-controls="mobile-nav"></button>
+  </div>
+  <nav hidden id="mobile-nav" aria-label="Small screen navigation">
+    <a href="#cabinet">The cabinet</a><a href="#guide">Visitor guide</a><a href="#credits">Credits</a>
+    <a href="https://github.com/nearbycoder/museum-of-small-apocalypses">Source code</a>
+  </nav>
+</header>
+<main>
+  <section class="foyer" aria-labelledby="title">
+    <div class="plate-art">
+      <img alt="A silver-haired attendant in emerald green watches a volcano erupt inside a vast snow globe." src="art/concept.webp" fetchpriority="high">
+      <canvas id="embers" width="1600" height="900" aria-hidden="true"></canvas>
+      <button id="moon" aria-label="Inspect the moonlit window" title="Inspect the moonlit window"></button>
+    </div>
+    <div class="cover-type">
+      <h1 id="title" class="wordmark"><span class="museum">Museum of</span> <span class="small">Small</span> <span class="ends">Apocalypses</span></h1>
+      <div class="deco-wing" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="tagline">Turn a volcano. Thaw a railway. <br>Collect the laws of worlds that end.</p>
+      <div class="admit">
+        <a class="cta" id="play" href="play/">Play now <span data-icon="arrow"></span></a>
+        <button class="outline" id="watch" aria-label="Watch trailer" aria-haspopup="dialog"><span data-icon="play"></span>Watch trailer</button>
+      </div>
+      <p class="admission">Free to play <i></i> Single player <i></i> No sign-in</p>
+    </div>
+    <a href="#cabinet" class="descend" aria-label="Explore the cabinet"><span data-icon="down"></span></a>
+  </section>
+  <section id="cabinet" class="wrapper collection">
+    <div class="introduction">
+      <div class="eyebrow filigree">Inside the museum</div>
+      <h2>The night shift is yours</h2>
+      <p>Every disaster in your care fits under glass. In this incremental strategy game, arrange eight living worlds, put a clockwork courier to work and find out why the night attendant never goes home.</p>
+    </div>
+    <div class="exhibition" role="region" aria-roledescription="carousel" aria-label="Gameplay screenshots">
+      <button id="enlarge" class="frame" aria-label="Enlarge gameplay screenshot" aria-haspopup="dialog">
+        <img width="1920" height="1080" src="media/ash.webp" alt="A stream of ash travels between Mount Cinder and the frozen railway." loading="lazy">
+        <span data-icon="full" class="round"></span>
+      </button>
+      <div class="caption">
+        <div aria-live="polite" aria-atomic="true">
+          <span class="eyebrow"><span data-icon="lens"></span> In play · <span id="frame-no">01 / 08</span></span>
+          <h3 id="frame-title">A little ash</h3>
+          <p id="frame-description">Give Mount Cinder a turn. When five ash have collected, tip them into Last Winter. Even a small eruption has its uses.</p>
+        </div>
+        <div class="slide-controls">
+          <button class="round" data-step="-1" data-icon="back" aria-label="Previous screenshot"></button>
+          <div id="stops" aria-hidden="true"></div>
+          <button class="round" data-step="1" data-icon="arrow" aria-label="Next screenshot"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="guide" id="guide">
+    <div class="wrapper">
+      <div class="host">
+        <span class="face" data-pose="0" role="img" aria-label="Ada Vell, the night attendant"></span>
+        <div class="eyebrow">Ada Vell · Night attendant</div>
+        <blockquote>“Good evening, Curator. Do turn the volcano. It’s been sulking.”</blockquote>
+        <button class="outline" id="hear"><span data-icon="sound"></span><span id="hear-text">Hear Ada</span></button>
+        <audio id="ada" src="audio/welcome.mp3" preload="none"></audio>
+      </div>
+      <div class="field">
+        <h2>Visitor guide</h2>
+        <details open>
+          <summary>How do I begin?</summary>
+          <p>Turn the volcano, then choose the frozen globe when the ash is ready. The train brings your first visitors. They pay in curiosity. Spend 36 in <strong>Studies</strong> on the Coiled spring, then hire Pip and give him a route. One turn is plenty. A wound spring runs by itself.</p>
+        </details>
+        <details>
+          <summary>What changes as I play?</summary>
+          <p>Every globe has four possible histories. File a finished world to extract its law. Lend the law to another world, fuse two laws or run the original again with a different ending.</p>
+          <p>Follow 96 studies across eight departments. Recruit specialists, bottle time, find a use for overflow or let a pair of couriers create a paradox. Keep three cabinet plans and compare their forecasts. Refund a department to try another approach.</p>
+        </details>
+        <details>
+          <summary>Can I play with a controller?</summary>
+          <p>Use touch or a mouse to select a globe and its actions. No dragging is required. On a keyboard, use <kbd>Tab</kbd> or the arrows to move, <kbd>Enter</kbd> to choose, <kbd>Esc</kbd> to return and <kbd>P</kbd> to pause. Press <kbd>?</kbd> in the hall for shortcuts.</p>
+          <p>On a standard gamepad, press a button to connect. Move with the D-pad or left stick. Use A to select, B to go back, X to turn and Y to pour. The bumpers step through every control. Some browsers need a tap or keypress for sound.</p>
+        </details>
+        <details>
+          <summary>Where is my save?</summary>
+          <p>Progress saves in this browser. Play again here to resume. In <strong>Settings → Saves</strong>, export a file before changing devices or clearing browser data. You can also restore the checkpoint before a major decision or restart the night.</p>
+          <p>The first two hours away count at half speed, or more with research. The museum reports your gains when you return. Pause before leaving to stop the clocks completely.</p>
+        </details>
+        <details>
+          <summary>Can I slow things down?</summary>
+          <p>Pause to look around, preview a pour or move the exhibits. In <strong>Settings</strong> you can reduce motion and flashes, raise contrast, enlarge menu text, read captions and set separate volumes for music, effects and voices.</p>
+        </details>
+        <details>
+          <summary>Does the night end?</summary>
+          <p>There is a last delivery, a puzzle and a morning after. Keep the keys for an endless series of tours with changing conditions, new house rules and eight postcards to collect.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section id="credits" class="wrapper credits">
+    <span data-crest></span>
+    <h2>Credits</h2>
+    <p>A game by <strong>nearbycoder</strong> with OpenAI Codex. Written in <a href="https://blood-lang.org/">Blood</a> and JavaScript. Featuring Ada Vell, Pip the courier and Kit on platform one.</p>
+    <p>Original illustration plates made with OpenAI ImageGen. Original score, effects and synthetic performances made with OpenAI Sound. Set in Cormorant Garamond, Cinzel, Cinzel Decorative and DM Sans.</p>
+    <nav aria-label="Credits and support">
+      <a href="https://github.com/nearbycoder/museum-of-small-apocalypses"><span data-icon="code"></span>Source &amp; licences</a>
+      <a href="https://buymeacoffee.com/nearbycoder"><span data-icon="cup"></span>Buy me a coffee</a>
+    </nav>
+    <a class="cta" href="play/">Play now <span data-icon="arrow"></span></a>
+  </section>
+</main>
+<footer>
+  <a class="whisper" href="#entrance">The moon in the foyer is closer than it looks.</a>
+</footer>
+<dialog id="theatre" aria-labelledby="film-label">
+  <div class="theatre-top"><h2 id="film-label">Gameplay trailer</h2>
+    <button type="button" aria-label="Close trailer" class="round" data-dismiss data-icon="close" autofocus></button>
+  </div>
+  <video id="film" poster="media/poster.webp" preload="none" playsinline controls>
+    <track src="media/trailer.vtt" kind="captions" label="English" srclang="en" default>
+  </video>
+  <div class="film-tools">
+    <button class="outline" id="quality" aria-label="Switch trailer quality">720p</button>
+    <button class="outline" id="captions" aria-label="English captions" aria-pressed="true" title="English captions">CC</button>
+    <a href="media/transcript.txt" target="_blank" rel="noopener">Transcript</a>
+    <a id="movie-file" href="media/trailer.mp4">Open MP4</a>
+    <span class="spacer"></span>
+    <a class="cta" href="play/">Play now <span data-icon="arrow"></span></a>
+  </div>
+  <p class="film-error" role="status" hidden></p>
+</dialog>
+<dialog id="photograph" aria-label="Gameplay screenshot">
+  <div class="theatre-top"><h2 id="photo-title"></h2>
+    <button type="button" aria-label="Close screenshot" class="round" data-dismiss data-icon="close" autofocus></button>
+  </div>
+  <a id="original" aria-label="Open full-size image" target="_blank" rel="noopener"><img alt=""></a>
+  <div class="slide-controls">
+    <button class="round" data-step="-1" data-icon="back" aria-label="Previous screenshot"></button>
+    <span class="eyebrow" id="photo-number" aria-live="polite"></span>
+    <button class="round" data-step="1" data-icon="arrow" aria-label="Next screenshot"></button>
+  </div>
+</dialog>
+<dialog id="library" aria-labelledby="secret-name">
+  <button class="round" type="button" aria-label="Return to the foyer" data-dismiss data-icon="close"></button>
+  <div class="eyebrow filigree">Unlisted exhibit</div>
+  <h2 id="secret-name">The Last Word</h2>
+  <canvas width="660" height="730" id="book" aria-label="Tiny paper moths in a library under glass." role="img"></canvas>
+  <p id="inscription" aria-live="polite">Every night, the books forget their endings. The last word always flies towards the light.</p>
+  <button class="cta" id="lamp" autofocus><span data-icon="sun"></span><span id="lamp-label">Turn the lamp</span></button>
+</dialog>
+</body>
+</html>

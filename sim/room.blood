@@ -1,0 +1,156 @@
+// Room Zero is a second clock driven by a replica of the actual cabinet.
+// A click on a wheel advances it AND the next wheel, even on the last spoke.
+priv fn aligned(s: [f64], k: u64) -> bool {
+    let marks: [f64; 6] = [3.0, 1.0, 2.0, 1.0, 6.0, 8.0]
+    s[RING+k] == marks[k]
+}
+priv fn solved(s: [f64]) -> u64 {
+    let n: u64 = 0
+    for k in 0..6 { if aligned(s, k) { n += 1 } }
+    n
+}
+priv fn click(mut s: [f64], k: u64) {
+    s[RING+k] = ((s[RING+k].to_u64()+1) % 4).to_f64()
+}
+priv fn clock(mut s: [f64], op: u64, i: u64, dst: u64) -> bool {
+    if s[REPLICA] == 0.0 || s[WON] > 0.0 { return false }
+    if op == LEAVE {
+        if s[REPLICA] != 2.0 { return false }
+        s[WON] = 1.0
+        return true
+    }
+    if s[REPLICA] == 2.0 { return false }
+    if op == RESET_CLOCK {
+        for j in 0..6 { s[RING+j] = 0.0 }
+        return true
+    }
+    if op == STRIKE {
+        s[TRIES] += 1.0
+        s[SIGNS] = solved(s).to_f64()
+        if s[SIGNS] == 6.0 { s[REPLICA] = 2.0 }
+        return true
+    }
+    if i >= 3 { return false }
+    if op == DIAL {
+        click(mut s, i)
+        click(mut s, (i+1)%3)
+        return true
+    }
+    if op == INLAY && dst <= 8 {
+        if dst > 0 && s[SEAL+dst-1] == 0.0 { return false }
+        for j in 0..3 { if s[NORTH+j] == dst.to_f64() { s[NORTH+j] = 0.0 } }
+        s[NORTH+i] = dst.to_f64()
+        return true
+    }
+    false
+}
+// A tour is a fresh commission, measured from acceptance. Increasing length,
+// rotating destination, a local handicap and an optional speed record.
+priv fn destination(s: [f64], mode: u64) -> u64 {
+    (s[LEVEL].to_u64()*3 + mode*3) % 8
+}
+priv fn requirement(s: [f64], mode: u64) -> f64 {
+    let base: [f64; 4] = [8.0, 3.0, 450.0, 15.0]
+    (base[mode-1]*(1.0+low(25.0, s[LEVEL])*0.15)).floor()
+}
+priv fn achieved(s: [f64]) -> f64 {
+    let i = s[TARGET].to_u64()
+    match s[CHALLENGE].to_u64() {
+        1 => s[RECEIVED+i]-s[ORDER],
+        2 => s[TOTAL+i]-s[RUN_SEALS],
+        3 => s[SPILL]-s[RUN_SPILL],
+        4 => s[CYCLES]-s[RUN_POURS],
+        _ => 0.0,
+    }
+}
+priv fn local_goal(s: [f64]) -> bool {
+    let i = s[TARGET].to_u64()
+    match s[CHALLENGE].to_u64() {
+        1 => stamp_count(s) >= 2,
+        2 => s[STAMP] > 0.0,
+        3 => s[SENT+i] >= s[ORDER]+3.0 && s[METER] >= 5.0,
+        4 => s[STAMP] > 0.0,
+        _ => false,
+    }
+}
+priv fn accept(mut s: [f64], mode: u64) -> bool {
+    if s[WON] == 0.0 || mode > 4 { return false }
+    if mode == 0 {
+        s[CHALLENGE] = 0.0
+        return true
+    }
+    if s[CHALLENGE] > 0.0 { return false }
+    let i = destination(s, mode)
+    s[CHALLENGE] = mode.to_f64()
+    s[STAMP] = 0.0
+    s[METER] = 0.0
+    s[SPECIAL] = signature(s, mode).to_f64()
+    s[TARGET] = i.to_f64()
+    s[GOAL] = requirement(s, mode)
+    s[ORDER] = match mode {
+        2 => s[WOUND+i],
+        3 => s[SENT+i],
+        _ => s[RECEIVED+i],
+    }
+    s[RUN_START] = s[ELAPSED]
+    s[RUN_SPILL] = s[SPILL]
+    s[RUN_POURS] = s[CYCLES]
+    s[RUN_INCOME] = s[AUTO]
+    s[RUN_SEALS] = s[TOTAL+i]
+    true
+}
+priv fn claim(mut s: [f64]) -> bool {
+    if s[CHALLENGE] < 1.0 || !local_goal(s) || achieved(s) < s[GOAL] { return false }
+    let elapsed = high(0.5, s[ELAPSED]-s[RUN_START])
+    if s[RUN_RECORD] == 0.0 || elapsed < s[RUN_RECORD] { s[RUN_RECORD] = elapsed }
+    let k = RECORDS + s[CHALLENGE].to_u64() - 1
+    if s[k] == 0.0 || elapsed < s[k] { s[k] = elapsed }
+    s[CHALLENGE] = 0.0
+    s[LEVEL] += 1.0
+    let award = 20000.0*s[LEVEL]
+    earn(mut s, award)
+    true
+}
+
+priv fn signature(s: [f64], mode: u64) -> u64 {
+    (destination(s,mode)+1+s[LEVEL].to_u64()%7)%8
+}
+priv fn stamp_count(s: [f64]) -> u64 {
+    let bits = s[STAMP].to_u64()
+    let n: u64 = 0
+    for i in 0..8 { if bits & (1 << i) != 0 { n += 1 } }
+    n
+}
+// Postcards require a particular house rule, ingredient and borrowed law.
+// Hand deliveries need manual input, Night Mail needs an actual courier,
+// and a Still Life must be full when the weather hits.
+priv fn card_style(i: u64) -> u64 {
+    let rules: [u64; 8] = [1,2,3,2,1,3,1,2]
+    rules[i]
+}
+priv fn card_sender(i: u64) -> u64 {
+    let sources: [u64; 8] = [2,4,6,7,0,3,1,5]
+    sources[i]
+}
+priv fn card_law(i: u64) -> u64 {
+    let loans: [u64; 8] = [6,7,5,2,1,0,4,3]
+    loans[i]
+}
+priv fn record_letter(mut s: [f64], a: u64, b: u64, manual: bool, heat: f64) {
+    if s[WON] == 0.0 { return }
+    if s[TARGET] == b.to_f64() {
+        if s[CHALLENGE] == 1.0 && !manual {
+            s[STAMP] = (s[STAMP].to_u64() | (1 << a)).to_f64()
+        }
+        if s[CHALLENGE] == 4.0 && heat > 0.0 && s[PARADOX]+heat >= 25.0 && s[PARADOX]+heat <= 80.0 {
+            s[STAMP] = 1.0
+        }
+    }
+    if s[CARDS+b] != 0.0 || a != card_sender(b) || !law(s, b, card_law(b)) { return }
+    let style = card_style(b)
+    if style.to_f64() != s[EDICT] { return }
+    if (style == 1 && !manual) || (style == 2 && manual) || (style == 3 && s[STOCK+b] < capacity(s,b)) { return }
+    s[CARDS+b] = 1.0
+    s[MAIL] = (b+1).to_f64()
+    store_time(mut s, 90.0)
+}

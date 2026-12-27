@@ -1,0 +1,257 @@
+// Arguments are unsigned, bounded identifiers. Public actions check every
+// precondition before writing. A paused preview can use a copy of the state.
+priv fn patron_limit(s: [f64]) -> u64 {
+    if has(s, 31) { return 4 }
+    if has(s, 29) { return 3 }
+    if has(s, 27) { return 2 }
+    if has(s, 25) { return 1 }
+    0
+}
+priv fn time_limit(s: [f64]) -> u64 {
+    if has(s, 39) { return 3 }
+    if has(s, 37) { return 2 }
+    if has(s, 36) { return 1 }
+    0
+}
+priv fn toggle(mut s: [f64], id: u64) -> bool {
+    let allowed = match id {
+        COURIER => has(s, 1),
+        AUTO_TURN => has(s, 2),
+        BANK_AUTO => has(s, 32),
+        AUTO_ARCHIVE => has(s, 53),
+        FORWARD => has(s, 78),
+        RELIEF => has(s, 81),
+        _ => false,
+    }
+    if !allowed { return false }
+    s[id] = 1.0 - s[id]
+    true
+}
+priv fn global_action(mut s: [f64], op: u64, a: u64, b: u64) -> bool {
+    match op {
+        BUY => study(mut s, a),
+        DISMANTLE => dismantle(mut s, a),
+        OPEN | UNPACK => acquire(mut s, op == UNPACK),
+        TOGGLE => toggle(mut s, a),
+        SUBMIT => submit(mut s, a),
+        DIAL | INLAY | STRIKE | RESET_CLOCK | LEAVE => clock(mut s, op, a, b),
+        ACCEPT => accept(mut s, a),
+        CLAIM => claim(mut s),
+        SKETCH => sketch(mut s, a),
+        INSTALL => install(mut s, a),
+        CHARTER => {
+            if s[WON] == 0.0 || a > 3 || s[EDICT] == a.to_f64() { return false }
+            s[EDICT] = a.to_f64()
+            true
+        },
+        DISPATCH => {
+            if !has(s, 9) || s[PULSE] > 0.0 || !dispatch(mut s, true) { return false }
+            s[PULSE] = 10.0
+            true
+        },
+        PARTY => {
+            if !has(s, 26) || s[GALA_WAIT] > 0.0 { return false }
+            gala(mut s)
+            true
+        },
+        FOCUS => {
+            if (!has(s, 2) && !has(s, 24)) || a > size(s) { return false }
+            s[LENS] = a.to_f64()
+            true
+        },
+        VALVE => {
+            if a > 2 || (a == 1 && !has(s, 61)) || (a == 2 && !has(s, 67)) { return false }
+            s[OVERFLOW] = a.to_f64()
+            true
+        },
+        TRAIN => {
+            if !has(s, 46) || s[BANK] < 15.0 { return false }
+            s[BANK] -= 15.0
+            s[SECONDS_USED] += 15.0
+            pulse_all(mut s, 15.0)
+            true
+        },
+        _ => false,
+    }
+}
+priv fn world_action(mut s: [f64], op: u64, a: u64, b: u64) -> bool {
+    if a >= size(s) { return false }
+    if op == TURN && s[STARTED] == 0.0 && a == 0 { s[STARTED] = 1.0 }
+    if !active(s, a) { return false }
+    match op {
+        TURN => {
+            if s[WIND+a] > 0.0 { return false }
+            wind(mut s, a, true)
+            true
+        },
+        POUR => transfer(mut s, a, b, true),
+        LINK | FORK => link(mut s, a, b, op == FORK),
+        SWAP => {
+            if a == b || !active(s, b) { return false }
+            let tmp = s[SLOT+a]
+            s[SLOT+a] = s[SLOT+b]
+            s[SLOT+b] = tmp
+            true
+        },
+        FILE | AGAIN | MELD => close_world(mut s, a, op, b),
+        LEND => lend(mut s, a, b),
+        LIFT => {
+            if s[FUSED+a] == 0.0 { return false }
+            s[FUSED+a] = 0.0
+            true
+        },
+        HIRE => {
+            if b > patron_limit(s) { return false }
+            s[PATRON+a] = b.to_f64()
+            true
+        },
+        SPEED => {
+            if b > time_limit(s) { return false }
+            s[TIME+a] = b.to_f64()
+            true
+        },
+        RELEASE => {
+            if !has(s, 42) || s[BANK] < 1.0 || s[HOLD+a] > 0.0 || s[AGE+a] >= duration(a) { return false }
+            let t = low(low(s[BANK], 30.0), duration(a)-s[AGE+a])
+            s[BANK] -= t
+            s[SECONDS_USED] += t
+            advance(mut s, a, t)
+            true
+        },
+        SET_RESERVE => {
+            if !has(s, 66) || b > 10 { return false }
+            s[RESERVE+a] = b.to_f64()
+            true
+        },
+        VENT => {
+            if !has(s, 75) || s[PARADOX] < 1.0 || s[HOLD+a] > 0.0 || s[AGE+a] >= duration(a) { return false }
+            let seconds = s[PARADOX]*0.6
+            advance(mut s, a, seconds)
+            s[PARADOX] = 0.0
+            true
+        },
+        FREEZE => {
+            s[HOLD+a] = 1.0-s[HOLD+a]
+            true
+        },
+        DISCHARGE => {
+            if !has(s, 65) || s[STOCK+a] < capacity(s, a) { return false }
+            let pay = s[STOCK+a]*spill_value(s, a)*3.0
+            s[SPILL] += s[STOCK+a]
+            s[STOCK+a] = 0.0
+            earn(mut s, pay)
+            true
+        },
+        _ => false,
+    }
+}
+@export("game_action")
+pub fn game_action(mut s: [f64], command: u32, first: u32, second: u32) -> u32 {
+    if s.len() != LENGTH { return 0 }
+    let op = command.to_u64()
+    let a = first.to_u64()
+    let b = second.to_u64()
+    let ok = match op {
+        TURN | POUR | LINK | FORK | SWAP | FILE | AGAIN | MELD | LEND | LIFT | HIRE |
+            SPEED | RELEASE | SET_RESERVE | VENT | FREEZE | DISCHARGE => world_action(mut s, op, a, b),
+        _ => global_action(mut s, op, a, b),
+    }
+    if ok { 1 } else { 0 }
+}
+
+priv fn branch_query(s: [f64], key: u64, a: u64) -> f64 {
+    if a >= 96 { return 0.0 }
+    match key {
+        COST => price(s, a),
+        MAX_LEVEL => maximum(a).to_f64(),
+        PREREQ => prerequisite(a).to_f64(),
+        NEED => minimum_globes(a).to_f64(),
+        REASON => block(s, a).to_f64(),
+        _ => 0.0,
+    }
+}
+priv fn exhibit_query(s: [f64], key: u64, a: u64, b: u64) -> f64 {
+    if a >= 8 || b >= 8 { return 0.0 }
+    match key {
+        REFUND => refund(s, a),
+        LIMIT => capacity(s, a),
+        OUTPUT => output(s, a),
+        DURATION => duration(a),
+        PACE => pace(s, a),
+        COOL => clock_rate(s, a),
+        NEAR => yes(near(s, a, b)),
+        STEP => gain(s, a, b, true),
+        REWARD => tip(s, a, b, true),
+        RESULT => mark(s, a, b),
+        INTERVAL => interval(s, a),
+        INTEREST => spill_value(s, a),
+        LOOT => payout(s, a, false),
+        RESONANCE => yes(matches(s, a, b)),
+        UNLOCK => recipe(a).to_f64(),
+        MATCH => commission(s, a).to_f64(),
+        PROOF => yes(ready(s, a, b, true)),
+        PRESSURE => pressure(s, a, b),
+        FARE => honorarium(a),
+        GAIN => gain(s, a, b, false),
+        SPECIMEN => yes(active(s, a)),
+        CARD_STYLE => card_style(a).to_f64(),
+        CARD_SENDER => card_sender(a).to_f64(),
+        CARD_LAW => card_law(a).to_f64(),
+        FORK_TARGET => side_trip(s, a, true).to_f64(),
+        RELAY_TARGET => side_trip(s, a, false).to_f64(),
+        _ => 0.0,
+    }
+}
+@export("game_read")
+pub fn game_read(s: [f64], query: u32, first: u32, second: u32) -> f64 {
+    if s.len() != LENGTH { return 0.0 }
+    let key = query.to_u64()
+    let a = first.to_u64()
+    let b = second.to_u64()
+    match key {
+        COST | MAX_LEVEL | PREREQ | NEED | REASON => branch_query(s, key, a),
+        NODES => known(s),
+        LAWS => seals(s),
+        DISCOVERIES => labels(s),
+        GUESTS => visitors(s),
+        INCOME => income(s),
+        PRICE => admission(size(s)),
+        MISSING => missing(s).to_f64(),
+        DOSE => dose(s),
+        SERVICE => offices(s),
+        RUNS => used(s),
+        CAP_TIME => time_limit(s).to_f64(),
+        STAGE => stage(s).to_f64(),
+        OFFLINE => 0.5 + lv(s, 88)*0.10,
+        BANK_CAP => bank_limit(s),
+        PAIRS => pairs(s).to_f64(),
+        DIAL_OK => if a < 6 { yes(aligned(s, a)) } else { 0.0 },
+        HOUR => solved(s).to_f64(),
+        CONTRACT_MET => yes(local_goal(s)),
+        REQUIRED => if a > 0 && a <= 4 { requirement(s, a) } else { 0.0 },
+        TOUR => if a > 0 && a <= 4 { destination(s, a).to_f64() } else { 0.0 },
+        RUSH => achieved(s),
+        MAX_PATRON => patron_limit(s).to_f64(),
+        SIGNATURE => sum(s, CARDS, 8),
+        TOUR_LAW => if a > 0 && a <= 4 { signature(s, a).to_f64() } else { 0.0 },
+        STAMPS => stamp_count(s).to_f64(),
+        PLAN_ISSUE => if a < 3 { plan_issue(s, a).to_f64() } else { 1.0 },
+        PLAN_SIZE => if a < 3 { s[drawer(a)] } else { 0.0 },
+        _ => exhibit_query(s, key, a, b),
+    }
+}
+// Read the cabinet as it would be immediately after studying the next rank,
+// even when the visitor desk is still raising the price. All other requirements
+// remain in force. Both the transaction and the query run on a private copy.
+@export("game_quote")
+pub fn game_quote(s: [f64], node: u32, query: u32, first: u32, second: u32) -> f64 {
+    let id = node.to_u64()
+    if s.len() != LENGTH || id >= 96 { return 0.0 }
+    let reason = block(s, id)
+    if reason != 0 && reason != 7 { return game_read(s, query, first, second) }
+    let next: [f64; 599] = [0.0; 599]
+    for i in 0..LENGTH { next[i] = s[i] }
+    if reason == 7 { next[MONEY] = price(s, id) }
+    let _ = study(mut next, id)
+    game_read(next, query, first, second)
+}

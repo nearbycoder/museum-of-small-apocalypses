@@ -1,0 +1,214 @@
+// A first pour wakes the train. Later ones decide the history printed on a
+// label. Couriers use this exact path, including all costs and side effects.
+priv fn wind(mut s: [f64], i: u64, manual: bool) {
+    s[WIND+i] = 12.0
+    s[WOUND+i] += 1.0
+    if manual {
+        s[TURNS] += 1.0
+        if has(s, 87) { store_time(mut s, 8.0) }
+        let skip = lv(s, 8)*5.0
+        advance(mut s, i, skip)
+    }
+    if has(s, 4) {
+        for j in 0..size(s) {
+            if manual && has(s, 10) { s[WIND+j] = 12.0 }
+            if distance(s, i, j) == 1.0 { s[WIND+j] = high(s[WIND+j], 3.0) }
+        }
+    }
+    add_stock(mut s, i, 2.5)
+}
+priv fn ready(s: [f64], a: u64, b: u64, manual: bool) -> bool {
+    if !active(s, a) || !near(s, a, b) { return false }
+    let keep = if manual { 0.0 } else { s[RESERVE+a] }
+    if s[STOCK+a] < dose(s)+keep { return false }
+    if s[COMBO] > 0.0 && reciprocal(s, a, b) { return false }
+    true
+}
+priv fn overheat(mut s: [f64]) {
+    if s[PARADOX] >= 80.0 && has(s, 81) && s[RELIEF] > 0.0 {
+        s[PARADOX] = 20.0
+        pulse_all(mut s, 8.0)
+    }
+    if s[PARADOX] >= 100.0 {
+        s[PARADOX] = 0.0
+        s[COMBO] = 12.0
+        s[STREAK] = 0.0
+        if has(s, 79) { store_time(mut s, 45.0) }
+    }
+}
+// Secondary arrows have no material cost. Return a one-based destination or
+// zero for a disconnected, paused or out-of-range branch.
+priv fn side_trip(s: [f64], i: u64, fork: bool) -> u64 {
+    if fork && !has(s, 5) { return 0 }
+    if !fork && (!has(s, 78) || s[FORWARD] == 0.0) { return 0 }
+    let column = if fork { SECOND } else { ROUTE }
+    let dst = s[column+i].to_u64()
+    if dst > 0 && near(s, i, dst-1) { dst } else { 0 }
+}
+priv fn transfer(mut s: [f64], a: u64, b: u64, manual: bool) -> bool {
+    if !ready(s, a, b, manual) { return false }
+    let push = gain(s, a, b, manual)
+    let reward = tip(s, a, b, manual)
+    let heat = pressure(s, a, b)
+    let match_pair = matches(s, a, b)
+    let history = mark(s, a, b)
+    let cost = dose(s)
+    s[STOCK+a] -= cost
+    record_letter(mut s, a, b, manual, heat)
+    s[TICKET] = 1.0
+    s[TRANSFERS] += 1.0
+    s[SENT+a] += 1.0
+    s[RECEIVED+b] += 1.0
+    s[LAST+b] = (a+1).to_f64()
+    s[LAST_FROM] = (a+1).to_f64()
+    s[LAST_TO] = (b+1).to_f64()
+    s[LAST_GAIN] = reward
+    s[LAST_BURST] = push
+    s[PRINT+b] = history
+    s[STREAK] = low(999.0, s[STREAK]+1.0)
+    s[BEST] = high(s[STREAK], s[BEST])
+    s[CHAIN_LEFT] = 6.0 + 2.0*lv(s, 80)
+    s[BOOST+b] = 7.0
+    if manual { s[MANUAL] += 1.0 } else { s[AUTO] += 1.0 }
+    if heat > 0.0 {
+        s[CYCLES] += 1.0
+        s[PARADOX] += heat
+        overheat(mut s)
+    }
+    earn(mut s, reward)
+    advance(mut s, b, push)
+    if has(s, 18) && charge(s, b) > 0.0 { add_stock(mut s, b, 3.0) }
+    if match_pair && has(s, 23) { pulse_all(mut s, 5.0) }
+    if has(s, 82) && s[STREAK] >= 5.0 { s[WIND+a] = 12.0 }
+    if law(s, b, 3) {
+        for j in 0..size(s) {
+            if distance(s, b, j) == 1.0 { advance(mut s, j, 6.0) }
+        }
+    }
+    let onward = side_trip(s, b, false)
+    if onward > 0 { advance(mut s, onward-1, push*0.5) }
+    if !manual {
+        let extra = side_trip(s, a, true)
+        if extra > 0 { advance(mut s, extra-1, push*0.5) }
+        if has(s, 11) && s[AUTO].to_u64() % 4 == 0 { advance(mut s, b, push) }
+    }
+    true
+}
+priv fn link(mut s: [f64], a: u64, dest: u64, fork: bool) -> bool {
+    if !has(s, 1) || !active(s, a) || dest > size(s) { return false }
+    if dest > 0 && !near(s, a, dest-1) { return false }
+    if fork {
+        if !has(s, 5) || s[ROUTE+a] == 0.0 || s[ROUTE+a] == dest.to_f64() { return false }
+        s[SECOND+a] = dest.to_f64()
+    } else {
+        if dest > 0 && s[ROUTE+a] == 0.0 && used(s) >= offices(s) { return false }
+        if s[ROUTE+a] == dest.to_f64() { return false }
+        s[ROUTE+a] = dest.to_f64()
+        if dest == 0 || dest.to_f64() == s[SECOND+a] { s[SECOND+a] = 0.0 }
+    }
+    true
+}
+priv fn dispatch(mut s: [f64], express: bool) -> bool {
+    if s[COURIER] == 0.0 || !has(s, 1) { return false }
+    let sent = false
+    for i in 0..size(s) {
+        let dest = s[ROUTE+i].to_u64()
+        if dest > 0 && (express || s[TIMER+i] <= 0.0) && transfer(mut s, i, dest-1, false) {
+            s[TIMER+i] = interval(s, i)
+            sent = true
+        }
+    }
+    sent
+}
+priv fn gala(mut s: [f64]) {
+    s[GALA] = 25.0 + lv(s, 30)*10.0
+    s[GALA_WAIT] = 100.0
+    if has(s, 34) {
+        for i in 0..size(s) { s[WIND+i] = 12.0 }
+    }
+}
+priv fn fountain(mut s: [f64], i: u64) {
+    if !has(s, 70) || s[STOCK+i] < capacity(s, i)*0.5 { return }
+    for j in 0..size(s) {
+        if distance(s, i, j) == 1.0 && s[STOCK+j] < 1.0 {
+            s[STOCK+i] -= 2.0
+            s[STOCK+j] += 2.0
+        }
+    }
+}
+priv fn tick_world(mut s: [f64], i: u64, beat: u64) {
+    if !active(s, i) { return }
+    s[TIMER+i] = down(s[TIMER+i], 0.5)
+    s[BOOST+i] = down(s[BOOST+i], 0.5)
+    let drag = if has(s, 17) && s[STOCK+i] >= capacity(s, i) { 0.25 } else { 0.5 }
+    s[WIND+i] = down(s[WIND+i], drag)
+    if has(s, 2) && s[AUTO_TURN] > 0.0 && (spotlight(s, i) || has(s, 6)) && s[WIND+i] <= 0.0 {
+        wind(mut s, i, false)
+    }
+    let speed = clock_rate(s, i)
+    let production = output(s, i)*0.5
+    let years = pace(s, i)*0.5
+    if speed == 0.5 {
+        store_time(mut s, 0.25)
+        if has(s, 77) { s[PARADOX] = down(s[PARADOX], 0.5) }
+    }
+    if speed > 1.0 && !has(s, 47) {
+        let debit = (speed-1.0)*(0.5-0.25*lv(s, 45))
+        s[BANK] = down(s[BANK], debit)
+        s[SECONDS_USED] += debit
+    }
+    s[YIELD+i] += production
+    add_stock(mut s, i, production)
+    fountain(mut s, i)
+    advance(mut s, i, years)
+    if law(s, i, 7) && beat % 60 == 0 {
+        advance(mut s, i, 30.0)
+        store_time(mut s, 10.0)
+    }
+    if s[AGE+i] >= duration(i) {
+        if has(s, 59) && beat % 180 == 0 {
+            let pay = payout(s, i, true)
+            earn(mut s, pay)
+        }
+        if has(s, 53) && s[AUTO_ARCHIVE] > 0.0 && (s[SEAL+i] > 0.0 || has(s, 57)) && s[HOLD+i] == 0.0 {
+            finish(mut s, i, FILE, 0, true)
+        }
+    }
+}
+priv fn tick(mut s: [f64]) {
+    s[ELAPSED] += 0.5
+    let beat = (s[ELAPSED]*2.0).to_u64()
+    s[CHAIN_LEFT] = down(s[CHAIN_LEFT], 0.5)
+    if s[CHAIN_LEFT] == 0.0 { s[STREAK] = 0.0 }
+    s[COMBO] = down(s[COMBO], 0.5)
+    s[PARADOX] = down(s[PARADOX], 0.35)
+    s[GALA] = down(s[GALA], 0.5)
+    s[GALA_WAIT] = down(s[GALA_WAIT], 0.5)
+    s[PULSE] = down(s[PULSE], 0.5)
+    if has(s, 32) && s[BANK_AUTO] > 0.0 && s[GALA_WAIT] == 0.0 { gala(mut s) }
+    let admission = income(s)*0.5
+    earn(mut s, admission)
+    for i in 0..size(s) { tick_world(mut s, i, beat) }
+    if has(s, 44) && beat % 16 == 0 {
+        let add = s[COUNT]
+        store_time(mut s, add)
+    }
+    if has(s, 91) && beat % 120 == 0 {
+        let oldest: u64 = 0
+        let age = -1.0
+        for i in 0..size(s) {
+            if s[AGE+i] > age && s[AGE+i] < duration(i) && s[HOLD+i] == 0.0 {
+                age = s[AGE+i]
+                oldest = i
+            }
+        }
+        advance(mut s, oldest, 30.0)
+    }
+    let _ = dispatch(mut s, false)
+}
+@export("game_step")
+pub fn game_step(mut s: [f64], beats: u32) -> u32 {
+    if s.len() != LENGTH || s[STARTED] == 0.0 || beats > 14400 { return 0 }
+    for _ in 0..beats.to_u64() { tick(mut s) }
+    beats
+}

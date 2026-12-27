@@ -1,0 +1,217 @@
+// Cabinet graph. Locations are consecutive positions on a serpentine rail.
+// Reordering keeps every connection by identity. Out-of-range tubes sleep.
+priv fn active(s: [f64], i: u64) -> bool {
+    i < size(s) && s[STARTED] > 0.0 && (i == 0 || s[TICKET] > 0.0)
+}
+priv fn distance(s: [f64], a: u64, b: u64) -> f64 {
+    (s[SLOT+a] - s[SLOT+b]).abs()
+}
+priv fn law(s: [f64], i: u64, donor: u64) -> bool {
+    let v = donor.to_f64() + 1.0
+    s[LAW+i] == v || s[FUSED+i] == v
+}
+priv fn near(s: [f64], a: u64, b: u64) -> bool {
+    if a == b || a >= size(s) || b >= size(s) { return false }
+    let d = distance(s, a, b)
+    d == 1.0 || has(s, 68) || law(s, a, 5) || law(s, b, 5) ||
+        (has(s, 62) && d == s[COUNT]-1.0) || (has(s, 64) && d == 2.0)
+}
+priv fn pairs(s: [f64]) -> u64 {
+    let n: u64 = 0
+    for i in 0..size(s) {
+        let dest = s[ROUTE+i].to_u64()
+        if dest > i+1 && s[ROUTE+dest-1] == (i+1).to_f64() && near(s, i, dest-1) { n += 1 }
+    }
+    n
+}
+priv fn desks(s: [f64], i: u64, n: u64) -> bool {
+    s[PATRON+i] == n.to_f64() || (has(s, 35) && s[LENS] == (i+1).to_f64())
+}
+priv fn faculty(s: [f64]) -> bool {
+    if !has(s, 33) { return false }
+    for n in 1..=4 {
+        let found = false
+        for i in 0..size(s) { if s[PATRON+i] == n.to_f64() { found = true } }
+        if !found { return false }
+    }
+    true
+}
+priv fn post(s: [f64]) -> f64 {
+    if s[CHALLENGE] > 0.0 && has(s, 95) { 2.0 } else { 1.0 }
+}
+priv fn spotlight(s: [f64], i: u64) -> bool { s[LENS] == (i + 1).to_f64() }
+priv fn duration(i: u64) -> f64 {
+    let lengths: [f64; 8] = [95.0, 115.0, 165.0, 225.0, 305.0, 420.0, 550.0, 735.0]
+    lengths[i]
+}
+priv fn capacity(s: [f64], i: u64) -> f64 {
+    16.0 + 2.0*i.to_f64() + 8.0*lv(s, 60)
+}
+priv fn charge(s: [f64], i: u64) -> f64 {
+    if law(s, i, 1) { return 1.0 }
+    yes(s[WIND+i] > 0.0)
+}
+priv fn clock_rate(s: [f64], i: u64) -> f64 {
+    let setting = s[TIME+i]
+    if setting == 1.0 { return 0.5 }
+    if setting < 2.0 || (s[BANK] < (setting-1.0) * (0.5-0.25*lv(s, 45)) && !has(s, 47)) { return 1.0 }
+    setting
+}
+priv fn next_to(s: [f64], i: u64, kind: u64) -> bool {
+    for j in 0..size(s) {
+        if distance(s, i, j) == 1.0 {
+            if kind == 0 && law(s, j, 4) { return true }
+            if kind == 1 && s[TIME+j] == 1.0 { return true }
+            if kind == 2 && s[LAW+j] > 0.0 && s[LAW+j] != s[LAW+i] { return true }
+        }
+    }
+    false
+}
+priv fn pace(s: [f64], i: u64) -> f64 {
+    if !active(s, i) || s[AGE+i] >= duration(i) || s[HOLD+i] > 0.0 { return 0.0 }
+    let v = 1.0 + 0.25*charge(s, i) + 0.75*yes(desks(s, i, 2)) + 0.15*lv(s, 84)
+    if spotlight(s, i) && has(s, 24) { v += 0.5 }
+    if faculty(s) { v *= 1.4 }
+    if next_to(s, i, 0) { v *= 1.5 }
+    if has(s, 56) && s[LAW+i] > 0.0 && next_to(s, i, 2) { v *= 1.45 }
+    if has(s, 83) && s[PARADOX] >= 40.0 { v *= 2.0 }
+    if s[TIME+i] >= 2.0 && has(s, 41) && next_to(s, i, 1) { v += 0.5 }
+    if s[CHALLENGE] == 2.0 && s[WIND+i] == 0.0 { v *= 0.4 }
+    if s[EDICT] == 3.0 { return 0.0 }
+    v * clock_rate(s, i) * post(s)
+}
+priv fn temper(s: [f64], i: u64) -> bool {
+    ((i == 0 || i == 3) && has(s, 13)) || ((i == 1 || i == 2) && has(s, 14))
+}
+priv fn output(s: [f64], i: u64) -> f64 {
+    if !active(s, i) { return 0.0 }
+    let v = (0.55 + 0.035*i.to_f64()) * (1.0 + 0.20*lv(s, 12))
+    v *= 1.0 + charge(s, i)*(0.60 + 0.25*lv(s, 0))
+    if temper(s, i) { v *= 2.0 }
+    if desks(s, i, 1) { v *= 2.0 }
+    if s[BOOST+i] > 0.0 { v *= 1.55 }
+    if has(s, 22) && s[LAW+i] > 0.0 { v *= 1.6 }
+    if s[TIME+i] != 1.0 || !has(s, 43) { v *= clock_rate(s, i) }
+    if s[CHALLENGE] == 3.0 { v *= 0.5 }
+    v * post(s) * (1.0 + yes(s[EDICT] == 3.0))
+}
+priv fn visitors(s: [f64]) -> f64 {
+    if s[STARTED] == 0.0 { return 0.0 }
+    let n = 1.0 + s[TICKET] + 2.0*(s[COUNT]-2.0) + 2.0*seals(s) + labels(s)
+    n += 3.0*lv(s, 24) + yes(has(s, 0)) + 8.0*lv(s, 86)*s[COMMISSIONS]
+    if s[GALA] > 0.0 && has(s, 34) { n += 12.0 }
+    for i in 0..size(s) {
+        if s[AGE+i] >= duration(i) { n += 2.0 }
+        if desks(s, i, 3) { n += 4.0 }
+        if s[LAW+i] > 0.0 && has(s, 52) { n += 2.0 }
+        if law(s, i, 6) && !spotlight(s, i) { n += 12.0 }
+        if s[WON] > 0.0 && has(s, 94) && s[PATRON+i] > 0.0 { n += 6.0 }
+    }
+    n
+}
+priv fn trust(s: [f64]) -> f64 {
+    (1.0 + 0.15*lv(s, 92)) * (1.0 + low(s[LEVEL], 50.0)*0.05) * post(s)
+}
+priv fn income(s: [f64]) -> f64 {
+    let per = (0.8 + 0.18*(s[COUNT]-2.0) + 0.26*seals(s)) * (1.0 + 0.2*lv(s, 28))
+    (0.25*s[STARTED] + visitors(s)*per) * (1.0 + yes(s[GALA] > 0.0)) * trust(s)
+}
+priv fn bank_limit(s: [f64]) -> f64 { 120.0 + 120.0*lv(s, 40) }
+priv fn store_time(mut s: [f64], amount: f64) {
+    let cap = bank_limit(s)
+    let total = s[BANK] + amount
+    s[BANK] = low(total, cap)
+    if total > cap && has(s, 69) { earn(mut s, total-cap) }
+}
+priv fn interval(s: [f64], i: u64) -> f64 {
+    let seconds = 7.0 - 0.6*lv(s, 7)
+    if law(s, i, 1) { seconds -= 1.0 }
+    if s[CHALLENGE] == 1.0 { seconds += 3.0 }
+    if s[EDICT] == 1.0 { seconds *= 2.0 }
+    if s[EDICT] == 2.0 { seconds *= 0.45 }
+    seconds
+}
+priv fn offices(s: [f64]) -> f64 {
+    if has(s, 11) { return 8.0 }
+    lv(s, 1) + lv(s, 3)
+}
+priv fn used(s: [f64]) -> f64 {
+    let n = 0.0
+    for i in 0..size(s) { n += yes(s[ROUTE+i] > 0.0) }
+    n
+}
+priv fn dose(s: [f64]) -> f64 { 5.0 - lv(s, 15) }
+priv fn reciprocal(s: [f64], a: u64, b: u64) -> bool {
+    (s[ROUTE+b] == (a+1).to_f64() && s[ROUTE+a] == (b+1).to_f64()) ||
+        (s[LAST_FROM] == (b+1).to_f64() && s[LAST_TO] == (a+1).to_f64() && s[CHAIN_LEFT] > 0.0)
+}
+priv fn recipe(i: u64) -> u64 {
+    // World indices, unlike the one-based optional route IDs.
+    let ingredients: [u64; 8] = [1, 0, 1, 2, 3, 4, 5, 6]
+    ingredients[i]
+}
+priv fn matches(s: [f64], a: u64, b: u64) -> bool {
+    a == recipe(b) || (has(s, 74) && reciprocal(s, a, b))
+}
+priv fn mark(s: [f64], a: u64, b: u64) -> f64 {
+    if s[POLICY+b] > 0.0 || s[AGE+b] >= duration(b) { return s[PRINT+b] }
+    if reciprocal(s, a, b) { return 3.0 }
+    if matches(s, a, b) { return 1.0 }
+    2.0
+}
+priv fn pressure(s: [f64], a: u64, b: u64) -> f64 {
+    if !reciprocal(s, a, b) { return 0.0 }
+    (15.0 - 2.25*lv(s, 73)) * (1.0 + yes(s[CHALLENGE] == 4.0))
+}
+priv fn gain(s: [f64], a: u64, b: u64, manual: bool) -> f64 {
+    let v = 5.0 + 2.0*b.to_f64()
+    if matches(s, a, b) { v += 5.0 + lv(s, 16)*6.0 }
+    if temper(s, a) { v *= 1.3 }
+    if law(s, a, 0) { v += 12.0 }
+    if has(s, 19) && (a == 0 || a == 3) && (b == 4 || b == 5) { v += 40.0 }
+    if has(s, 20) && (a == 1 || a == 2) && b >= 6 { v += 50.0 }
+    if s[EDICT] == 1.0 && manual { v *= 3.0 }
+    if s[EDICT] == 2.0 && manual { v *= 0.25 }
+    if manual && has(s, 21) && s[STOCK+a] >= capacity(s, a) { v *= 2.0 }
+    if s[STREAK] > 0.0 { v *= 1.0 + 0.12*lv(s, 76)*low(6.0, s[STREAK]) }
+    if has(s, 93) && s[AGE+b] >= duration(b)*0.75 { v *= 3.0 }
+    v
+}
+priv fn tip(s: [f64], a: u64, b: u64, manual: bool) -> f64 {
+    let v = (2.0 + b.to_f64()) * (1.0 + yes(matches(s, a, b)))
+    if manual { v *= 1.25 }
+    if desks(s, a, 3) { v *= 2.0 }
+    if reciprocal(s, a, b) && has(s, 72) { v += s[PARADOX]*0.4 + 10.0 }
+    v * trust(s)
+}
+priv fn spill_value(s: [f64], i: u64) -> f64 {
+    let value = 0.08
+    for _ in 0..lv(s, 63).to_u64() { value *= 2.0 }
+    if desks(s, i, 4) { value *= 5.0 }
+    value
+}
+priv fn advance(mut s: [f64], i: u64, dt: f64) {
+    if active(s, i) && s[HOLD+i] == 0.0 { s[AGE+i] = low(duration(i), s[AGE+i]+dt) }
+}
+priv fn pulse_all(mut s: [f64], dt: f64) {
+    for i in 0..size(s) { advance(mut s, i, dt) }
+}
+priv fn add_stock(mut s: [f64], i: u64, delta: f64) {
+    let cap = capacity(s, i)
+    let v = s[STOCK+i] + delta
+    s[STOCK+i] = low(v, cap)
+    if v <= cap { return }
+    let excess = v-cap
+    s[SPILL] += excess
+    if s[EDICT] == 3.0 { advance(mut s, i, excess*3.0) }
+    if s[CHALLENGE] == 3.0 && s[TARGET] == i.to_f64() { s[METER] += excess }
+    let target = s[ROUTE+i].to_u64()
+    let route = s[OVERFLOW] == 2.0 && target > 0 && near(s, i, target-1)
+    if s[OVERFLOW] == 1.0 { store_time(mut s, excess*0.15) }
+    if route { advance(mut s, target-1, excess*0.65) }
+    if law(s, i, 2) { advance(mut s, i, excess*0.8) }
+    if has(s, 71) || (s[OVERFLOW] != 1.0 && !route) {
+        let value = spill_value(s, i)*excess
+        earn(mut s, value)
+    }
+}

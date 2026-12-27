@@ -1,0 +1,144 @@
+// Validate untrusted saves before any dynamic indexing, conversion, or play.
+// The JSON envelope and storage rotation live in the browser.
+priv fn whole(value: f64, cap: f64) -> bool {
+    value <= cap && value.floor() == value
+}
+// Use relationships that are invariant across refunds, dormant routes and
+// changing house rules. A savable cabinet must be safe to continue ticking.
+priv fn accounts_match(s: [f64]) -> bool {
+    let counters: [u64; 15] = [TRANSFERS, AUTO, MANUAL, TURNS, ARCHIVES, RERUNS, FUSIONS, LOANS,
+        CYCLES, TRIES, ORDER, RUN_POURS, RUN_INCOME, RUN_SEALS, LEVEL]
+    for k in counters { if !whole(s[k], 1.0e13) { return false } }
+    if s[MONEY] > s[EARNED]+1.0 || s[STARTED] != yes(s[TURNS] > 0.0) ||
+        s[TICKET] != yes(s[TRANSFERS] > 0.0) || s[CYCLES] > s[TRANSFERS] { return false }
+    if s[TRANSFERS] != s[MANUAL]+s[AUTO] || s[TRANSFERS] != sum(s, SENT, 8) ||
+        s[TRANSFERS] != sum(s, RECEIVED, 8) || s[TURNS] > sum(s, WOUND, 8) { return false }
+    if s[ARCHIVES]+s[RERUNS]+s[FUSIONS] != sum(s, TOTAL, 8) || s[ARCHIVES] < seals(s) { return false }
+    if s[TICKET] > 0.0 && (s[LAST_FROM] < 1.0 || s[LAST_TO] < 1.0 || s[LAST_FROM] == s[LAST_TO]) { return false }
+    if !whole(s[LAST_FROM],s[COUNT]) || !whole(s[LAST_TO],s[COUNT]) ||
+        !whole(s[BEST],999.0) || !whole(s[STREAK],s[BEST]) || !whole(s[BONUS],s[COMMISSIONS]) ||
+        s[CHAIN_LEFT] > 16.0 || s[COMBO] > 12.0 || s[PULSE] > 10.0 { return false }
+    let completed = 0.0
+    for id in 0..8 { completed += yes((s[GOAL_DONE].to_u64() & (1 << id)) != 0) }
+    if completed != s[COMMISSIONS] || (completed > 0.0 && size(s) < 3) { return false }
+    let cards = sum(s,CARDS,8)
+    if !whole(s[MAIL],8.0) || (s[MAIL] > 0.0) != (cards > 0.0) { return false }
+    if s[MAIL] > 0.0 && s[CARDS+s[MAIL].to_u64()-1] == 0.0 { return false }
+    if s[WON] == 0.0 && (s[LEVEL]+s[RUN_RECORD]+s[STAMP]+s[METER] > 0.0) { return false }
+    let best: f64 = 0.0
+    let tours: f64 = 0.0
+    for k in RECORDS..LENGTH {
+        if !whole(s[k]*2.0, 2.0*s[ELAPSED]) { return false }
+        if s[k] > 0.0 {
+            tours += 1.0
+            if best == 0.0 || s[k] < best { best = s[k] }
+        }
+    }
+    if best != s[RUN_RECORD] || tours > s[LEVEL] || (tours == 0.0) != (s[LEVEL] == 0.0) { return false }
+    if s[CHALLENGE] > 0.0 {
+        let mode = s[CHALLENGE].to_u64()
+        let i = destination(s,mode)
+        if s[TARGET] != i.to_f64() || s[SPECIAL] != signature(s,mode).to_f64() ||
+            s[GOAL] != requirement(s,mode) || achieved(s) < 0.0 ||
+            s[RUN_SEALS] > s[TOTAL+i] || s[RUN_INCOME] > s[AUTO] || s[RUN_POURS] > s[CYCLES] ||
+            s[RUN_SPILL] > s[SPILL] { return false }
+    }
+    true
+}
+priv fn sound_header(s: [f64]) -> bool {
+    for v in s {
+        if !v.is_finite() || v < 0.0 || v > 1.0e15 { return false }
+    }
+    if s[VERSION] != 1.0 || !whole(s[COUNT], 8.0) || s[COUNT] < 2.0 { return false }
+    if s[ELAPSED] > 1.0e11 || !whole(s[ELAPSED]*2.0, 2.0e11) { return false }
+    let flags: [u64; 10] = [STARTED, TICKET, RELIEF, COURIER, FORWARD, AUTO_TURN, AUTO_ARCHIVE, BANK_AUTO, WON, EXPEDITIONS]
+    for key in flags { if !whole(s[key], 1.0) { return false } }
+    if s[TICKET] > s[STARTED] || (s[TICKET] == 0.0 && s[COUNT] != 2.0) { return false }
+    if !whole(s[REPLICA], 2.0) || (s[REPLICA] > 0.0 && size(s) != 8) ||
+        (s[WON] > 0.0 && s[REPLICA] != 2.0) { return false }
+    if !whole(s[OVERFLOW], 2.0) || !whole(s[LENS], s[COUNT]) { return false }
+    if s[GALA] > 75.0 || s[GALA_WAIT] > 100.0 || s[BANK] > 720.0 || s[PARADOX] > 100.0 { return false }
+    if !whole(s[EDICT], 3.0) || !whole(s[STAMP], 255.0) || !whole(s[SPECIAL], 7.0) { return false }
+    if s[WON] == 0.0 && s[EDICT] > 0.0 { return false }
+    for i in 0..8 {
+        if !whole(s[CARDS+i], 1.0) || s[CARDS+i] > s[WON] { return false }
+    }
+    if !whole(s[GOAL_DONE], 255.0) || !whole(s[COMMISSIONS], 8.0) || !whole(s[CHALLENGE], 4.0) ||
+        !whole(s[LEVEL], 1.0e10) || !whole(s[TARGET], 7.0) { return false }
+    if s[CHALLENGE] > 0.0 && (s[WON] == 0.0 || s[RUN_START] > s[ELAPSED]) { return false }
+    for k in RING..NORTH { if !whole(s[k], 3.0) { return false } }
+    for k in NORTH..=WEST {
+        if !whole(s[k], 8.0) { return false }
+        for j in NORTH..k { if s[k] > 0.0 && s[k] == s[j] { return false } }
+    }
+    if !whole(s[SIGNS],6.0) || (s[REPLICA] == 0.0 && (s[TRIES] > 0.0 || sum(s,RING,6) > 0.0)) { return false }
+    if s[REPLICA] == 2.0 && solved(s) != 6 { return false }
+    for id in 0..96 {
+        if !whole(lv(s, id), maximum(id).to_f64()) { return false }
+        if has(s, id) {
+            if s[TICKET] == 0.0 || size(s) < minimum_globes(id) { return false }
+            let prior = prerequisite(id)
+            if prior > 0 && !has(s, prior-1) { return false }
+            if id % 12 == 11 && !has(s, id-1) { return false }
+        }
+    }
+    if (s[OVERFLOW] >= 1.0 && !has(s, 61)) || (s[OVERFLOW] == 2.0 && !has(s, 67)) { return false }
+    if (s[AUTO_TURN] > 0.0 && !has(s,2)) || (s[BANK_AUTO] > 0.0 && !has(s,32)) ||
+        (s[AUTO_ARCHIVE] > 0.0 && !has(s,53)) || (s[FORWARD] > 0.0 && !has(s,78)) ||
+        (s[RELIEF] > 0.0 && !has(s,81)) || (has(s,48) && seals(s) == 0.0) { return false }
+    true
+}
+priv fn sound_world(s: [f64], i: u64) -> bool {
+    if !whole(s[SLOT+i], 7.0) || s[SLOT+i] >= s[COUNT] && i < size(s) { return false }
+    if i >= size(s) && s[SLOT+i] != i.to_f64() { return false }
+    for j in 0..i { if s[SLOT+i] == s[SLOT+j] { return false } }
+    if !whole(s[ROUTE+i], s[COUNT]) || !whole(s[SECOND+i], s[COUNT]) ||
+        !whole(s[LAST+i], s[COUNT]) || !whole(s[LAW+i], s[COUNT]) ||
+        !whole(s[FUSED+i], s[COUNT]) { return false }
+    if s[ROUTE+i] == (i+1).to_f64() || s[SECOND+i] == (i+1).to_f64() { return false }
+    if s[SECOND+i] > 0.0 && (!has(s, 5) || s[ROUTE+i] == 0.0 || s[ROUTE+i] == s[SECOND+i]) { return false }
+    if !whole(s[SEAL+i], 1.0) || !whole(s[HOLD+i], 1.0) || !whole(s[POLICY+i], 1.0) ||
+        !whole(s[TIME+i], time_limit(s).to_f64()) || !whole(s[PATRON+i], patron_limit(s).to_f64()) ||
+        !whole(s[PRINT+i], 3.0) || !whole(s[HISTORY+i], 4.0) || !whole(s[RESERVE+i], 10.0) { return false }
+    if s[STOCK+i] > 72.0 || s[AGE+i] > duration(i) || s[WIND+i] > 12.0 || s[TIMER+i] > 20.0 || s[BOOST+i] > 15.0 { return false }
+    if law(s, i, i) { return false }
+    let loan = s[LAW+i].to_u64()
+    if loan > 0 && (s[SEAL+loan-1] == 0.0 || s[LAW+i] == s[FUSED+i]) { return false }
+    if loan > 0 && !has(s,50) {
+        for j in 0..i { if s[LAW+i] == s[LAW+j] { return false } }
+    }
+    if (s[POLICY+i] > 0.0 && !has(s,51)) || (s[RESERVE+i] > 0.0 && !has(s,66)) { return false }
+    if !whole(s[SENT+i],1.0e13) || !whole(s[RECEIVED+i],1.0e13) ||
+        !whole(s[WOUND+i],1.0e13) || !whole(s[TOTAL+i],1.0e13) { return false }
+    if (s[LAST+i] > 0.0) != (s[RECEIVED+i] > 0.0) || s[LAST+i] == (i+1).to_f64() { return false }
+    if (s[HISTORY+i] > 0.0) != (s[TOTAL+i] > 0.0) || s[SEAL+i] > s[TOTAL+i] { return false }
+    if s[HISTORY+i] > 0.0 && s[FOUND+i*4+s[HISTORY+i].to_u64()-1] == 0.0 { return false }
+    if sum(s,FOUND+i*4,4) > s[TOTAL+i] { return false }
+    if i >= size(s) {
+        for k in 1..24 { if s[SLOT + 8*k+i] != 0.0 { return false } }
+    }
+    for j in 0..4 {
+        let value = s[FOUND+i*4+j]
+        if !whole(value, 1.0) || (i >= size(s) && value != 0.0) { return false }
+    }
+    true
+}
+@export("game_validate")
+pub fn game_validate(s: [f64]) -> u32 {
+    if s.len() != LENGTH || !sound_header(s) { return 0 }
+    for i in 0..8 { if !sound_world(s, i) { return 0 } }
+    for i in 0..3 { if !sound_plan(s, i) { return 0 } }
+    if used(s) > offices(s) { return 0 }
+    if s[REPLICA] > 0.0 && (seals(s) != 8.0 || labels(s) < 12.0 || s[COMMISSIONS] < 1.0 ||
+        s[LOANS] < 1.0 || s[FUSIONS] < 1.0 || s[CYCLES] < 1.0) { return 0 }
+    if !accounts_match(s) { return 0 }
+    1
+}
+@export("game_offline")
+pub fn game_offline(mut s: [f64], elapsed: u32) -> u32 {
+    if s.len() != LENGTH || s[STARTED] == 0.0 { return 0 }
+    let rate = 0.5 + 0.10*lv(s, 88)
+    let ticks = (low(elapsed.to_f64(), 7200.0)*rate*2.0).floor().to_u64()
+    for _ in 0..ticks { tick(mut s) }
+    ticks.to_u32()
+}

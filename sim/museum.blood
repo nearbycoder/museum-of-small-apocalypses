@@ -1,0 +1,252 @@
+// Museum of Small Apocalypses
+// A save is an owned array in module memory. All economic state and all legal
+// transitions are here. Half-second ticks make replays and offline time identical.
+// The browser binds these indices mechanically via tools/bind.mjs.
+
+// api State
+priv const VERSION: u64 = 0
+priv const ELAPSED: u64 = 1
+priv const MONEY: u64 = 2
+priv const EARNED: u64 = 3
+priv const STARTED: u64 = 4
+priv const TICKET: u64 = 5
+priv const COUNT: u64 = 6
+priv const TRANSFERS: u64 = 7
+priv const AUTO: u64 = 8
+priv const TURNS: u64 = 9
+priv const ARCHIVES: u64 = 10
+priv const RERUNS: u64 = 11
+priv const FUSIONS: u64 = 12
+priv const LOANS: u64 = 13
+priv const CYCLES: u64 = 14
+priv const PARADOX: u64 = 15
+priv const RELIEF: u64 = 16
+priv const SPILL: u64 = 17
+priv const BANK: u64 = 18
+priv const STREAK: u64 = 19
+priv const BEST: u64 = 20
+priv const CHAIN_LEFT: u64 = 21
+priv const GALA: u64 = 22
+priv const GALA_WAIT: u64 = 23
+priv const LENS: u64 = 24
+priv const PULSE: u64 = 25
+priv const OVERFLOW: u64 = 26
+priv const COURIER: u64 = 27
+priv const FORWARD: u64 = 28
+priv const AUTO_TURN: u64 = 29
+priv const AUTO_ARCHIVE: u64 = 30
+priv const BANK_AUTO: u64 = 31
+priv const COMBO: u64 = 32
+priv const REPLICA: u64 = 33
+priv const WON: u64 = 34
+priv const RING: u64 = 35
+priv const MIDDLE: u64 = 36
+priv const CORE: u64 = 37
+priv const NORTH: u64 = 38
+priv const EAST: u64 = 39
+priv const WEST: u64 = 40
+priv const TRIES: u64 = 41
+priv const SIGNS: u64 = 42
+priv const COMMISSIONS: u64 = 43
+priv const ORDER: u64 = 44
+priv const GOAL: u64 = 45
+priv const GOAL_DONE: u64 = 46
+priv const LEVEL: u64 = 47
+priv const CHALLENGE: u64 = 48
+priv const TARGET: u64 = 49
+priv const RUN_START: u64 = 50
+priv const RUN_RECORD: u64 = 51
+priv const RUN_SPILL: u64 = 52
+priv const RUN_POURS: u64 = 53
+priv const RUN_INCOME: u64 = 54
+priv const RUN_SEALS: u64 = 55
+priv const BONUS: u64 = 56
+priv const MANUAL: u64 = 57
+priv const EXPEDITIONS: u64 = 58
+priv const SECONDS_USED: u64 = 59
+priv const LAST_FROM: u64 = 60
+priv const LAST_TO: u64 = 61
+priv const LAST_GAIN: u64 = 62
+priv const LAST_BURST: u64 = 63
+// Each field from here to RESEARCH is an array with one entry per world.
+// References use index + 1, so 0 can stand for "no route" or "no loan".
+priv const SLOT: u64 = 64
+priv const STOCK: u64 = 72
+priv const AGE: u64 = 80
+priv const WIND: u64 = 88
+priv const ROUTE: u64 = 96
+priv const SECOND: u64 = 104
+priv const TIMER: u64 = 112
+priv const SEAL: u64 = 120
+priv const LAW: u64 = 128
+priv const FUSED: u64 = 136
+priv const PATRON: u64 = 144
+priv const TIME: u64 = 152
+priv const PRINT: u64 = 160
+priv const HISTORY: u64 = 168
+priv const TOTAL: u64 = 176
+priv const BOOST: u64 = 184
+priv const LAST: u64 = 192
+priv const SENT: u64 = 200
+priv const RECEIVED: u64 = 208
+priv const WOUND: u64 = 216
+priv const YIELD: u64 = 224
+priv const RESERVE: u64 = 232
+priv const POLICY: u64 = 240
+priv const HOLD: u64 = 248
+priv const FOUND: u64 = 256
+priv const RESEARCH: u64 = 288
+priv const EDICT: u64 = 384
+priv const METER: u64 = 385
+priv const STAMP: u64 = 386
+priv const MAIL: u64 = 387
+priv const SPECIAL: u64 = 388
+priv const CARDS: u64 = 389
+// Three 66-word arrangements, then one personal record per tour.
+priv const PLANS: u64 = 397
+priv const RECORDS: u64 = 595
+priv const LENGTH: u64 = 599
+
+// api Act
+priv const TURN: u64 = 1
+priv const POUR: u64 = 2
+priv const OPEN: u64 = 3
+priv const BUY: u64 = 4
+priv const DISMANTLE: u64 = 5
+priv const LINK: u64 = 6
+priv const FORK: u64 = 7
+priv const SWAP: u64 = 8
+priv const FILE: u64 = 9
+priv const AGAIN: u64 = 10
+priv const MELD: u64 = 11
+priv const LEND: u64 = 12
+priv const HIRE: u64 = 13
+priv const SPEED: u64 = 14
+priv const VALVE: u64 = 15
+priv const TOGGLE: u64 = 16
+priv const FOCUS: u64 = 17
+priv const RELEASE: u64 = 18
+priv const PARTY: u64 = 19
+priv const SUBMIT: u64 = 21
+priv const UNPACK: u64 = 22
+priv const DIAL: u64 = 23
+priv const INLAY: u64 = 24
+priv const STRIKE: u64 = 25
+priv const LEAVE: u64 = 26
+priv const ACCEPT: u64 = 27
+priv const CLAIM: u64 = 28
+priv const RESET_CLOCK: u64 = 29
+priv const SET_RESERVE: u64 = 30
+priv const VENT: u64 = 31
+priv const FREEZE: u64 = 33
+priv const TRAIN: u64 = 35
+priv const DISCHARGE: u64 = 37
+priv const DISPATCH: u64 = 38
+priv const LIFT: u64 = 40
+priv const CHARTER: u64 = 41
+priv const SKETCH: u64 = 42
+priv const INSTALL: u64 = 43
+
+// api Q
+priv const COST: u64 = 1
+priv const MAX_LEVEL: u64 = 2
+priv const PREREQ: u64 = 3
+priv const NEED: u64 = 4
+priv const REFUND: u64 = 5
+priv const NODES: u64 = 6
+priv const LAWS: u64 = 7
+priv const DISCOVERIES: u64 = 8
+priv const GUESTS: u64 = 9
+priv const INCOME: u64 = 10
+priv const LIMIT: u64 = 11
+priv const OUTPUT: u64 = 12
+priv const DURATION: u64 = 13
+priv const PACE: u64 = 14
+priv const COOL: u64 = 15
+priv const PRICE: u64 = 16
+priv const MISSING: u64 = 17
+priv const NEAR: u64 = 18
+priv const DOSE: u64 = 19
+priv const STEP: u64 = 20
+priv const REWARD: u64 = 21
+priv const RESULT: u64 = 22
+priv const SERVICE: u64 = 23
+priv const INTERVAL: u64 = 24
+priv const RUNS: u64 = 25
+priv const HOUR: u64 = 26
+priv const INTEREST: u64 = 27
+priv const LOOT: u64 = 29
+priv const RESONANCE: u64 = 30
+priv const UNLOCK: u64 = 31
+priv const CAP_TIME: u64 = 32
+priv const MATCH: u64 = 33
+priv const REQUIRED: u64 = 34
+priv const STAGE: u64 = 35
+priv const REASON: u64 = 36
+priv const PROOF: u64 = 37
+priv const OFFLINE: u64 = 38
+priv const PRESSURE: u64 = 39
+priv const FARE: u64 = 40
+priv const TOUR: u64 = 41
+priv const RUSH: u64 = 43
+priv const BANK_CAP: u64 = 45
+priv const PAIRS: u64 = 49
+priv const SPECIMEN: u64 = 50
+priv const DIAL_OK: u64 = 51
+priv const CONTRACT_MET: u64 = 52
+priv const GAIN: u64 = 53
+priv const MAX_PATRON: u64 = 54
+priv const CARD_SENDER: u64 = 55
+priv const CARD_LAW: u64 = 56
+priv const CARD_STYLE: u64 = 57
+priv const SIGNATURE: u64 = 58
+priv const TOUR_LAW: u64 = 59
+priv const STAMPS: u64 = 60
+priv const PLAN_ISSUE: u64 = 61
+priv const PLAN_SIZE: u64 = 62
+priv const FORK_TARGET: u64 = 63
+priv const RELAY_TARGET: u64 = 64
+// end api
+
+priv fn yes(value: bool) -> f64 { if value { 1.0 } else { 0.0 } }
+priv fn low(x: f64, cap: f64) -> f64 { if x > cap { cap } else { x } }
+priv fn high(x: f64, min: f64) -> f64 { if x < min { min } else { x } }
+priv fn down(x: f64, amount: f64) -> f64 { high(0.0, x - amount) }
+priv fn size(s: [f64]) -> u64 { s[COUNT].to_u64() }
+priv fn lv(s: [f64], node: u64) -> f64 { s[RESEARCH + node] }
+priv fn has(s: [f64], node: u64) -> bool { lv(s, node) > 0.0 }
+priv fn sum(s: [f64], offset: u64, n: u64) -> f64 {
+    let total = 0.0
+    for i in 0..n { total += s[offset + i] }
+    total
+}
+priv fn labels(s: [f64]) -> f64 { sum(s, FOUND, 32) }
+priv fn seals(s: [f64]) -> f64 { sum(s, SEAL, 8) }
+priv fn known(s: [f64]) -> f64 {
+    let n = 0.0
+    for i in 0..96 { n += yes(has(s, i)) }
+    n
+}
+priv fn earn(mut s: [f64], value: f64) {
+    s[MONEY] = low(s[MONEY] + value, 1.0e15)
+    s[EARNED] = low(s[EARNED] + value, 1.0e15)
+}
+priv fn spend(mut s: [f64], cost: f64) -> bool {
+    if s[MONEY] < cost { return false }
+    s[MONEY] -= cost
+    true
+}
+priv fn reset(mut s: [f64]) {
+    for z in mut s { z = 0.0 }
+    s[VERSION] = 1.0
+    s[COUNT] = 2.0
+    s[COURIER] = 1.0
+    for i in 0..8 { s[SLOT+i] = i.to_f64() }
+}
+
+@export("game_init")
+pub fn game_init(mut s: [f64]) -> u32 {
+    if s.len() != LENGTH { return 0 }
+    reset(mut s)
+    1
+}

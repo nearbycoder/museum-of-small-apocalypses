@@ -1,0 +1,152 @@
+priv fn payout(s: [f64], i: u64, auto: bool) -> f64 {
+    let fee: [f64; 8] = [32.0, 45.0, 115.0, 285.0, 680.0, 1650.0, 3700.0, 8500.0]
+    let value = fee[i]*(1.0 + 0.30*lv(s, 48))
+    if has(s, 58) && s[LAW+i] > 0.0 && s[FUSED+i] > 0.0 { value *= 3.0 }
+    if !auto && s[BONUS] > 0.0 { value *= 2.0 }
+    value*trust(s)
+}
+priv fn index_history(mut s: [f64], i: u64) {
+    let k = FOUND + i*4 + s[PRINT+i].to_u64()
+    if s[k] == 0.0 {
+        s[k] = 1.0
+        if has(s, 85) {
+            let extra = 60.0*income(s)
+            earn(mut s, extra)
+        }
+        if has(s, 89) { s[GALA] = high(s[GALA], 20.0) }
+    }
+    s[HISTORY+i] = s[PRINT+i]+1.0
+    s[TOTAL+i] += 1.0
+    s[PRINT+i] = 0.0
+    s[POLICY+i] = 0.0
+    s[HOLD+i] = 0.0
+}
+priv fn finish(mut s: [f64], i: u64, mode: u64, choice: u64, auto: bool) {
+    let reward = payout(s, i, auto)
+    if s[CHALLENGE] == 2.0 && s[TARGET] == i.to_f64() && law(s, i, s[SPECIAL].to_u64()) { s[STAMP] = 1.0 }
+    index_history(mut s, i)
+    s[AGE+i] = 0.0
+    if mode == FILE {
+        s[ARCHIVES] += 1.0
+        s[SEAL+i] = 1.0
+        s[AGE+i] = lv(s, 55)*0.05*duration(i)
+        if !auto { s[BONUS] = down(s[BONUS], 1.0) }
+        let credit = lv(s, 38)*20.0
+        store_time(mut s, credit)
+        earn(mut s, reward)
+    }
+    if mode == AGAIN {
+        s[RERUNS] += 1.0
+        s[AGE+i] = (0.15 + lv(s, 49)*0.15)*duration(i)
+        s[WIND+i] = 12.0
+        s[BOOST+i] = 15.0
+        if has(s, 51) {
+            s[POLICY+i] = 1.0
+            s[PRINT+i] = choice.to_f64()
+        }
+    }
+    if mode == MELD {
+        s[FUSIONS] += 1.0
+        s[FUSED+choice] = (i+1).to_f64()
+        if has(s, 54) {
+            s[WIND+choice] = 12.0
+            let jump = duration(choice)*0.5
+            advance(mut s, choice, jump)
+        }
+    }
+}
+priv fn close_world(mut s: [f64], i: u64, mode: u64, choice: u64) -> bool {
+    if !active(s, i) || s[AGE+i] < duration(i) { return false }
+    if mode == AGAIN && (choice > 3 || (choice > 0 && !has(s, 51))) { return false }
+    if mode == MELD && (!active(s, choice) || i == choice || law(s, choice, i)) { return false }
+    finish(mut s, i, mode, choice, false)
+    true
+}
+priv fn lend(mut s: [f64], world: u64, donor: u64) -> bool {
+    if donor > size(s) || !active(s, world) || donor == world+1 || s[LAW+world] == donor.to_f64() { return false }
+    if donor > 0 {
+        if s[SEAL+donor-1] == 0.0 || s[FUSED+world] == donor.to_f64() { return false }
+        if !has(s, 50) {
+            for i in 0..size(s) {
+                if s[LAW+i] == donor.to_f64() { s[LAW+i] = 0.0 }
+            }
+        }
+        s[LOANS] += 1.0
+    }
+    s[LAW+world] = donor.to_f64()
+    true
+}
+priv fn admission(n: u64) -> f64 {
+    let fees: [f64; 9] = [0.0, 0.0, 180.0, 800.0, 4100.0, 16500.0, 55000.0, 160000.0, 320000.0]
+    fees[n]
+}
+// First missing condition is the next objective displayed by the cabinet.
+priv fn missing(s: [f64]) -> u64 {
+    let n = size(s)
+    if s[STARTED] == 0.0 { return 1 }
+    if s[TICKET] == 0.0 { return 2 }
+    if known(s) == 0.0 { return 3 }
+    if n > 2 && seals(s) < (n-2).to_f64() { return 4 }
+    if n >= 4 && s[LOANS] < 1.0 { return 5 }
+    if n >= 5 && labels(s) < 4.0 { return 6 }
+    if n >= 6 && s[FUSIONS] < 1.0 { return 7 }
+    if n >= 7 && labels(s) < 8.0 { return 8 }
+    if n >= 7 && s[CYCLES] < 1.0 { return 9 }
+    if n == 8 && seals(s) < 8.0 { return 10 }
+    if n == 8 && labels(s) < 12.0 { return 11 }
+    if n == 8 && s[COMMISSIONS] == 0.0 { return 12 }
+    if s[REPLICA] > 0.0 { return 0 }
+    if s[MONEY] < admission(n) { return 13 }
+    0
+}
+priv fn stage(s: [f64]) -> u64 {
+    if s[WON] > 0.0 { return 6 }
+    if s[REPLICA] > 0.0 { return 5 }
+    if size(s) >= 7 { return 4 }
+    if size(s) >= 5 { return 3 }
+    if size(s) >= 3 { return 2 }
+    1
+}
+priv fn acquire(mut s: [f64], replica: bool) -> bool {
+    let n = size(s)
+    if missing(s) > 0 || s[REPLICA] > 0.0 || replica != (n == 8) { return false }
+    if !spend(mut s, admission(n)) { return false }
+    if replica { s[REPLICA] = 1.0 } else {
+        s[COUNT] += 1.0
+        s[STOCK+n] = 5.0
+    }
+    true
+}
+// Each of eight commissions is an independent request. Stock costs are paid
+// only on collection. The bitset records the completed set across respecs.
+priv fn commission(s: [f64], id: u64) -> u64 {
+    if id > 7 || size(s) < 3 { return 0 }
+    if (s[GOAL_DONE].to_u64() & (1 << id)) != 0 { return 2 }
+    let ok = match id {
+        0 => s[STOCK] >= 6.0 && s[STOCK+1] >= 6.0,
+        1 => s[BEST] >= 5.0,
+        2 => s[SPILL] >= 500.0,
+        3 => s[AUTO] >= 35.0,
+        4 => pairs(s) >= 2,
+        5 => s[SECONDS_USED] >= 60.0,
+        6 => faculty(s),
+        _ => labels(s) >= 22.0,
+    }
+    if ok { 1 } else { 0 }
+}
+priv fn honorarium(id: u64) -> f64 {
+    let fees: [f64; 8] = [120.0, 300.0, 650.0, 1300.0, 3000.0, 5800.0, 12000.0, 38000.0]
+    fees[id]
+}
+priv fn submit(mut s: [f64], id: u64) -> bool {
+    if commission(s, id) != 1 { return false }
+    if id == 0 {
+        s[STOCK] -= 6.0
+        s[STOCK+1] -= 6.0
+    }
+    s[COMMISSIONS] += 1.0
+    s[GOAL_DONE] += (1 << id).to_f64()
+    if has(s, 90) { s[BONUS] += 1.0 }
+    earn(mut s, honorarium(id))
+    true
+}

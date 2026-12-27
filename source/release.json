@@ -1,0 +1,25 @@
+{
+  "slug": "museum-of-small-apocalypses",
+  "play": "play/",
+  "repo": "https://github.com/nearbycoder/museum-of-small-apocalypses",
+  "cover": "art/concept.webp",
+  "screenshots": [
+    "media/ash.webp",
+    "media/express.webp",
+    "media/delivery.webp",
+    "media/choir-study.webp",
+    "media/chorus.webp",
+    "media/filing.webp",
+    "media/loan.webp",
+    "media/all-worlds.webp"
+  ],
+  "trailer": "media/trailer.mp4",
+  "poster": "media/poster.webp",
+  "captions": "media/trailer.vtt",
+  "transcript": "media/transcript.txt",
+  "voice": "audio/welcome.mp3",
+  "voiceText": "Good evening, Curator. Do turn the volcano. It’s been sulking.",
+  "voiceName": "Ada Vell",
+  "wasm": "play/game.wasm",
+  "tagline": "Turn a volcano. Thaw a railway. Collect the laws of worlds that end."
+}
