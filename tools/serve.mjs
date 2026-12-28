@@ -5,7 +5,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url'
 import {extname,resolve,sep} from 'node:path'
 export const base='/museum-of-small-apocalypses/'
 const root=fileURLToPath(new URL('../docs/',import.meta.url))
-const types={'.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.html':'text/html; charset=utf-8','.wasm':'application/wasm','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg','.mp4':'video/mp4','.vtt':'text/vtt','.txt':'text/plain; charset=utf-8'}
+const types={'.js':'text/javascript; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.css':'text/css','.html':'text/html; charset=utf-8','.wasm':'application/wasm','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg','.mp4':'video/mp4','.vtt':'text/vtt','.txt':'text/plain; charset=utf-8'}
 export const serve=async(port=0)=>{
   const server=createServer(async (req,res)=>{
     const fail=code=>{res.writeHead(code);res.end()}
