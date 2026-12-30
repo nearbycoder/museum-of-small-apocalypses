@@ -51,7 +51,7 @@ Press a gamepad button to connect. Inside a menu, X focuses the main action, Y c
 
 ## Saves and privacy
 
-Progress is stored on this browser, on this origin. The museum needs no account and sends no game state to a server. There is no analytics code. Use **Settings → Saves** to export a JSON file, import a file or pasted save, restore a checkpoint or start a new shift.
+Progress is stored on this browser, on this origin. The museum needs no account and sends no game state to a server. The game has no analytics code. The website counts visitors, page views and play clicks anonymously. Use **Settings → Saves** to export a JSON file, import a file or pasted save, restore a checkpoint or start a new shift.
 
 Two autosaves alternate. A separate checkpoint precedes major decisions including changes of plan, prestige, refunds, imports and restarts. Restoring it swaps the current shift into the checkpoint. A stale tab stops writing if it detects another copy. Export before clearing site data, changing browsers or moving to another device.
 
