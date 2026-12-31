@@ -69,7 +69,7 @@ Open [the local project path](http://127.0.0.1:41873/museum-of-small-apocalypses
 
 ## Build
 
-The game rules are written in [Blood](https://blood-lang.org/) from [anomalyco/blood](https://github.com/anomalyco/blood). Install Blood **0.0.24**, a WebAssembly-capable Clang and `wasm-ld`, Node.js 22.12 or later and npm. The release was built with Node 26, LLVM 22 and the pinned Blood toolchain on macOS. On macOS the build looks for the versioned Homebrew LLVM and LLD paths. Set `BLOOD_CC` and `BLOOD_WASM_LD` to override them. Keep `BLOOD_CACHE_DIR` outside the source tree.
+The game rules are written in [Blood](https://blood-lang.org/) from [anomalyco/blood](https://github.com/anomalyco/blood). Install Blood **0.0.28**, a WebAssembly-capable Clang and `wasm-ld`, Node.js 22.12 or later and npm. The original release was built with Node 26, LLVM 22 and Blood on macOS. On macOS the build looks for the versioned Homebrew LLVM and LLD paths. Set `BLOOD_CC` and `BLOOD_WASM_LD` to override them. Keep `BLOOD_CACHE_DIR` outside the source tree.
 
 ```sh
 npm ci

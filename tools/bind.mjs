@@ -1,7 +1,7 @@
 // Emit only the numeric ABI. Never compute economic rules in the UI.
 import {readFileSync, writeFileSync} from 'node:fs'
 const src=readFileSync(new URL('../sim/museum.blood',import.meta.url),'utf8')
-// Blood 0.0.24 requires a literal number for stack arrays. Ensure it changes
+// The stack array uses a literal length. Ensure it changes
 // with the layout, before passing the compiled code to any browser.
 const length=src.match(/priv const LENGTH: u64 = (\d+)/)[1]
 const api=readFileSync(new URL('../sim/interface.blood',import.meta.url),'utf8')

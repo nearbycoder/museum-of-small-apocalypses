@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-if [ -x "$HOME/.blood/toolchains/v0.0.24/blood" ]; then
-  PATH="$HOME/.blood/toolchains/v0.0.24:$PATH"
+if [ -x "$HOME/.blood/toolchains/v0.0.28/blood" ]; then
+  PATH="$HOME/.blood/toolchains/v0.0.28:$PATH"
 fi
 if [ "$(uname)" = Darwin ]; then
   for path in /opt/homebrew/opt /usr/local/opt; do
@@ -13,7 +13,7 @@ if [ "$(uname)" = Darwin ]; then
     fi
   done
 fi
-blood --version | grep -F 'blood 0.0.24 '
+blood --version | grep -F 'blood 0.0.28 '
 export BLOOD_CACHE_DIR="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/museum-small-apocalypses/blood}"
 mkdir -p docs/play
 (
